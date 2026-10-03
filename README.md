@@ -1,0 +1,33 @@
+# Tenet
+
+> 한 줄 소개: (작성 예정)
+
+## 실행 방법
+
+```bash
+npm install
+cp .env.example .env.local   # 값 채우기
+npm run dev
+```
+
+브라우저에서 http://localhost:3000 을 엽니다.
+
+## 환경 변수
+
+`.env.example`을 `.env.local`로 복사해 값을 채웁니다. `.env.local`은 git에 올라가지 않습니다.
+
+| 이름 | 용도 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase 공개(anon) 키 |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase 서버 전용 키 (브라우저 노출 금지) |
+| `ANTHROPIC_API_KEY` | Anthropic API 키 |
+| `VOYAGE_API_KEY` | Voyage AI API 키 |
+
+## 기술 스택
+
+Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui
+
+## 현재 진행
+
+- **U01** — 프로젝트 초기 설정
