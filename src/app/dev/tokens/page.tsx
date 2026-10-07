@@ -8,11 +8,11 @@ const colorGroups = [
   {
     title: "바탕",
     tokens: [
-      ["bg/base", "--sidebar", "bg-bg-base"],
-      ["bg/canvas", "--background", "bg-bg-canvas"],
-      ["bg/surface", "--card", "bg-bg-surface"],
-      ["bg/raised", "--popover", "bg-bg-raised"],
-      ["bg/hover", "--accent", "bg-bg-hover"],
+      ["bg/base", "--bg-base", "bg-bg-base"],
+      ["bg/canvas", "--bg-canvas", "bg-bg-canvas"],
+      ["bg/surface", "--bg-surface", "bg-bg-surface"],
+      ["bg/raised", "--bg-raised", "bg-bg-raised"],
+      ["bg/hover", "--bg-hover", "bg-bg-hover"],
       ["bg/pressed", "--bg-pressed", "bg-bg-pressed"],
       ["bg/disabled", "--bg-disabled", "bg-bg-disabled"],
       ["bg/selected", "--bg-selected", "bg-bg-selected"],
@@ -22,27 +22,27 @@ const colorGroups = [
   {
     title: "글자·아이콘",
     tokens: [
-      ["fg/primary", "--foreground", "text-fg-primary"],
+      ["fg/primary", "--fg-primary", "text-fg-primary"],
       ["fg/secondary", "--fg-secondary", "text-fg-secondary"],
-      ["fg/tertiary", "--muted-foreground", "text-fg-tertiary"],
+      ["fg/tertiary", "--fg-tertiary", "text-fg-tertiary"],
       ["fg/disabled", "--fg-disabled", "text-fg-disabled"],
-      ["fg/on-brand", "--primary-foreground", "text-fg-on-brand"],
+      ["fg/on-brand", "--fg-on-brand", "text-fg-on-brand"],
       ["fg/link", "--fg-link", "text-fg-link"],
     ],
   },
   {
     title: "테두리",
     tokens: [
-      ["border/subtle", "--border", "border-border-subtle"],
-      ["border/default", "--input", "border-border-default"],
+      ["border/subtle", "--border-subtle", "border-border-subtle"],
+      ["border/default", "--border-default", "border-border-default"],
       ["border/strong", "--border-strong", "border-border-strong"],
-      ["border/focus", "--ring", "border-border-focus"],
+      ["border/focus", "--border-focus", "border-border-focus"],
     ],
   },
   {
     title: "브랜드",
     tokens: [
-      ["brand/bg", "--primary", "bg-brand-bg"],
+      ["brand/bg", "--brand-bg", "bg-brand-bg"],
       ["brand/bg-hover", "--brand-bg-hover", "bg-brand-bg-hover"],
       ["brand/bg-pressed", "--brand-bg-pressed", "bg-brand-bg-pressed"],
       ["brand/border", "--brand-border", "border-brand-border"],
@@ -53,7 +53,7 @@ const colorGroups = [
     tokens: [
       ["danger/fg", "--danger-fg", "text-danger-fg"],
       ["danger/bg", "--danger-bg", "bg-danger-bg"],
-      ["danger/solid", "--destructive", "bg-danger-solid"],
+      ["danger/solid", "--danger-solid", "bg-danger-solid"],
     ],
   },
   {

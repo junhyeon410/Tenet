@@ -5,7 +5,8 @@ Figma 변수 이름 ↔ CSS 변수 ↔ Tailwind 클래스. 값은 `docs/design.m
 
 ## 규칙
 
-- CSS 변수: Figma `bg/canvas` → `--bg-canvas`. shadcn 이름이 있으면 그 이름 (`bg/canvas` → `--background`)
+- CSS 변수: Figma 이름 그대로 (`bg/canvas` → `--bg-canvas`, `brand/bg` → `--brand-bg`). Semantic 변수는 Primitive를 가리킨다
+- shadcn 변수는 Semantic 변수를 가리키는 별명이다 (`--primary: var(--brand-bg)`)
 - **화면 코드의 색 클래스는 Figma 이름 클래스만 쓴다**: Figma 이름의 `/`를 `-`로 바꾸고 앞에 `bg-` / `text-` / `border-` 등을 붙인다
   - 예: `bg/canvas` → `bg-bg-canvas`, `fg/primary` → `text-fg-primary`, `border/subtle` → `border-border-subtle`
   - 같은 색을 다른 속성에도 쓸 수 있다 (예: 아이콘 색 `text-brand-border`, 포커스 링 `outline-border-focus`)
@@ -18,76 +19,76 @@ Figma 변수 이름 ↔ CSS 변수 ↔ Tailwind 클래스. 값은 `docs/design.m
 
 ### 바탕
 
-| Figma | 화면 코드 클래스 | CSS 변수 | shadcn 부품용 클래스 |
+| Figma | CSS 변수 | 화면 코드 클래스 | shadcn 별명 (변수 · 클래스) |
 |---|---|---|---|
-| `bg/base` | `bg-bg-base` | `--sidebar` | `bg-sidebar` |
-| `bg/canvas` | `bg-bg-canvas` | `--background` | `bg-background` |
-| `bg/surface` | `bg-bg-surface` | `--card` | `bg-card` |
-| `bg/raised` | `bg-bg-raised` | `--popover` | `bg-popover` |
-| `bg/hover` | `bg-bg-hover` | `--accent` | `bg-accent` |
-| `bg/pressed` | `bg-bg-pressed` | `--bg-pressed` | — |
-| `bg/disabled` | `bg-bg-disabled` | `--bg-disabled` | — |
-| `bg/selected` | `bg-bg-selected` | `--bg-selected` | — |
-| `bg/scrim` | `bg-bg-scrim` | `--bg-scrim` | — |
+| `bg/base` | `--bg-base` | `bg-bg-base` | `--sidebar` · `bg-sidebar` |
+| `bg/canvas` | `--bg-canvas` | `bg-bg-canvas` | `--background` · `bg-background` |
+| `bg/surface` | `--bg-surface` | `bg-bg-surface` | `--card` · `bg-card` |
+| `bg/raised` | `--bg-raised` | `bg-bg-raised` | `--popover` · `bg-popover` |
+| `bg/hover` | `--bg-hover` | `bg-bg-hover` | `--accent` · `bg-accent` |
+| `bg/pressed` | `--bg-pressed` | `bg-bg-pressed` | — |
+| `bg/disabled` | `--bg-disabled` | `bg-bg-disabled` | — |
+| `bg/selected` | `--bg-selected` | `bg-bg-selected` | — |
+| `bg/scrim` | `--bg-scrim` | `bg-bg-scrim` | — |
 
 ### 글자·아이콘
 
-| Figma | 화면 코드 클래스 | CSS 변수 | shadcn 부품용 클래스 |
+| Figma | CSS 변수 | 화면 코드 클래스 | shadcn 별명 (변수 · 클래스) |
 |---|---|---|---|
-| `fg/primary` | `text-fg-primary` | `--foreground` | `text-foreground` |
-| `fg/secondary` | `text-fg-secondary` | `--fg-secondary` | — |
-| `fg/tertiary` | `text-fg-tertiary` | `--muted-foreground` | `text-muted-foreground` |
-| `fg/disabled` | `text-fg-disabled` | `--fg-disabled` | — |
-| `fg/on-brand` | `text-fg-on-brand` | `--primary-foreground` | `text-primary-foreground` |
-| `fg/link` | `text-fg-link` | `--fg-link` | — |
+| `fg/primary` | `--fg-primary` | `text-fg-primary` | `--foreground` · `text-foreground` |
+| `fg/secondary` | `--fg-secondary` | `text-fg-secondary` | — |
+| `fg/tertiary` | `--fg-tertiary` | `text-fg-tertiary` | `--muted-foreground` · `text-muted-foreground` |
+| `fg/disabled` | `--fg-disabled` | `text-fg-disabled` | — |
+| `fg/on-brand` | `--fg-on-brand` | `text-fg-on-brand` | `--primary-foreground` · `text-primary-foreground` |
+| `fg/link` | `--fg-link` | `text-fg-link` | — |
 
 ### 테두리
 
-| Figma | 화면 코드 클래스 | CSS 변수 | shadcn 부품용 클래스 |
+| Figma | CSS 변수 | 화면 코드 클래스 | shadcn 별명 (변수 · 클래스) |
 |---|---|---|---|
-| `border/subtle` | `border-border-subtle` | `--border` | `border-border` |
-| `border/default` | `border-border-default` | `--input` | `border-input` |
-| `border/strong` | `border-border-strong` | `--border-strong` | — |
-| `border/focus` | `border-border-focus` | `--ring` | `border-ring`, `ring-ring`, `outline-ring` |
+| `border/subtle` | `--border-subtle` | `border-border-subtle` | `--border` · `border-border` |
+| `border/default` | `--border-default` | `border-border-default` | `--input` · `border-input` |
+| `border/strong` | `--border-strong` | `border-border-strong` | — |
+| `border/focus` | `--border-focus` | `border-border-focus` | `--ring` · `border-ring`, `ring-ring`, `outline-ring` |
 
 ### 브랜드
 
-| Figma | 화면 코드 클래스 | CSS 변수 | shadcn 부품용 클래스 |
+| Figma | CSS 변수 | 화면 코드 클래스 | shadcn 별명 (변수 · 클래스) |
 |---|---|---|---|
-| `brand/bg` | `bg-brand-bg` | `--primary` | `bg-primary` |
-| `brand/bg-hover` | `bg-brand-bg-hover` | `--brand-bg-hover` | — |
-| `brand/bg-pressed` | `bg-brand-bg-pressed` | `--brand-bg-pressed` | — |
-| `brand/border` | `border-brand-border` | `--brand-border` | — |
+| `brand/bg` | `--brand-bg` | `bg-brand-bg` | `--primary` · `bg-primary` |
+| `brand/bg-hover` | `--brand-bg-hover` | `bg-brand-bg-hover` | — |
+| `brand/bg-pressed` | `--brand-bg-pressed` | `bg-brand-bg-pressed` | — |
+| `brand/border` | `--brand-border` | `border-brand-border` | — |
 
 ### 오류
 
-| Figma | 화면 코드 클래스 | CSS 변수 | shadcn 부품용 클래스 |
+| Figma | CSS 변수 | 화면 코드 클래스 | shadcn 별명 (변수 · 클래스) |
 |---|---|---|---|
-| `danger/fg` | `text-danger-fg` | `--danger-fg` | — |
-| `danger/bg` | `bg-danger-bg` | `--danger-bg` | — |
-| `danger/solid` | `bg-danger-solid` | `--destructive` | `bg-destructive` |
+| `danger/fg` | `--danger-fg` | `text-danger-fg` | — |
+| `danger/bg` | `--danger-bg` | `bg-danger-bg` | — |
+| `danger/solid` | `--danger-solid` | `bg-danger-solid` | `--destructive` · `bg-destructive` |
 
 ### 투표
 
-| Figma | 화면 코드 클래스 | CSS 변수 | shadcn 부품용 클래스 |
+| Figma | CSS 변수 | 화면 코드 클래스 | shadcn 별명 (변수 · 클래스) |
 |---|---|---|---|
-| `vote/1` | `bg-vote-1` | `--vote-1` | — |
-| `vote/2` | `bg-vote-2` | `--vote-2` | — |
-| `vote/3` | `bg-vote-3` | `--vote-3` | — |
-| `vote/4` | `bg-vote-4` | `--vote-4` | — |
+| `vote/1` | `--vote-1` | `bg-vote-1` | — |
+| `vote/2` | `--vote-2` | `bg-vote-2` | — |
+| `vote/3` | `--vote-3` | `bg-vote-3` | — |
+| `vote/4` | `--vote-4` | `bg-vote-4` | — |
 
-### shadcn 부품용 (Figma에 짝 없음, U03에서 연결)
+### shadcn 별명 중 Figma에 짝이 없는 것 (U03에서 연결)
 
 shadcn 부품이 쓰는 이름이라 남겨 둔다. 화면 코드에서는 쓰지 않는다.
 
-| CSS 변수 | 연결 |
+| shadcn 변수 | 가리키는 변수 |
 |---|---|
-| `--card-foreground`, `--popover-foreground`, `--secondary-foreground`, `--accent-foreground`, `--sidebar-accent-foreground` | `fg/primary` |
-| `--sidebar-foreground` | `fg/secondary` |
-| `--secondary`, `--muted` | `bg/surface` |
-| `--sidebar-primary` / `--sidebar-primary-foreground` | `brand/bg` / `fg/on-brand` |
-| `--sidebar-accent` | `bg/hover` |
-| `--sidebar-border` / `--sidebar-ring` | `border/subtle` / `border/focus` |
+| `--card-foreground`, `--popover-foreground`, `--secondary-foreground`, `--accent-foreground`, `--sidebar-accent-foreground` | `--fg-primary` |
+| `--sidebar-foreground` | `--fg-secondary` |
+| `--secondary`, `--muted` | `--bg-surface` |
+| `--sidebar-primary` / `--sidebar-primary-foreground` | `--brand-bg` / `--fg-on-brand` |
+| `--sidebar-accent` | `--bg-hover` |
+| `--sidebar-border` / `--sidebar-ring` | `--border-subtle` / `--border-focus` |
 
 ## 글자
 

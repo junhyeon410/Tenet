@@ -80,37 +80,36 @@
 
 /*
  * 3) Semantic — Figma "Semantic" 모음 30개. 다크 하나만.
- *    Figma 이름 bg/canvas → CSS 변수 --bg-canvas.
- *    shadcn 이름이 있으면 그 이름을 쓴다 (Figma 변수 description 기준).
+ *    CSS 변수 이름 = Figma 이름 (bg/canvas → --bg-canvas). Primitive를 가리킨다.
  */
 :root {
   /* 바탕 */
-  --sidebar: var(--grey-20); /* bg/base */
-  --background: var(--grey-30); /* bg/canvas */
-  --card: var(--grey-40); /* bg/surface */
-  --popover: var(--grey-60); /* bg/raised */
-  --accent: var(--grey-70); /* bg/hover */
+  --bg-base: var(--grey-20);
+  --bg-canvas: var(--grey-30);
+  --bg-surface: var(--grey-40);
+  --bg-raised: var(--grey-60);
+  --bg-hover: var(--grey-70);
   --bg-pressed: var(--grey-50);
   --bg-disabled: var(--grey-10);
   --bg-selected: var(--brand-20);
   --bg-scrim: rgb(0 0 0 / 60%);
 
   /* 글자·아이콘 */
-  --foreground: var(--grey-white); /* fg/primary */
+  --fg-primary: var(--grey-white);
   --fg-secondary: var(--grey-130);
-  --muted-foreground: var(--grey-120); /* fg/tertiary */
+  --fg-tertiary: var(--grey-120);
   --fg-disabled: var(--grey-100);
-  --primary-foreground: var(--grey-white); /* fg/on-brand */
+  --fg-on-brand: var(--grey-white);
   --fg-link: var(--brand-120);
 
   /* 테두리 */
-  --border: var(--grey-80); /* border/subtle */
-  --input: var(--grey-110); /* border/default */
+  --border-subtle: var(--grey-80);
+  --border-default: var(--grey-110);
   --border-strong: var(--grey-120);
-  --ring: var(--grey-white); /* border/focus */
+  --border-focus: var(--grey-white);
 
   /* 브랜드 */
-  --primary: var(--brand-80); /* brand/bg */
+  --brand-bg: var(--brand-80);
   --brand-bg-hover: var(--brand-70);
   --brand-bg-pressed: var(--brand-60);
   --brand-border: var(--brand-100);
@@ -118,7 +117,7 @@
   /* 오류 */
   --danger-fg: var(--red-fg);
   --danger-bg: var(--red-bg);
-  --destructive: var(--red-solid); /* danger/solid */
+  --danger-solid: var(--red-solid);
 
   /* 투표 */
   --vote-1: var(--brand-30);
@@ -126,22 +125,42 @@
   --vote-3: var(--brand-70);
   --vote-4: var(--brand-100);
 
-  /* shadcn 부품용 — Figma에 짝이 없어 위 Semantic에 연결 (U03 결정) */
-  --card-foreground: var(--foreground);
-  --popover-foreground: var(--foreground);
-  --secondary: var(--card);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--card);
-  --accent-foreground: var(--foreground);
-  --sidebar-foreground: var(--fg-secondary);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-
   color-scheme: dark;
+}
+
+/*
+ * 3-1) shadcn 별명 — shadcn 부품이 쓰는 이름. 위 Semantic을 가리킨다.
+ *      짝은 Figma 변수 description 기준, 짝이 없는 것은 U03 결정
+ */
+:root {
+  --sidebar: var(--bg-base);
+  --background: var(--bg-canvas);
+  --card: var(--bg-surface);
+  --popover: var(--bg-raised);
+  --accent: var(--bg-hover);
+  --foreground: var(--fg-primary);
+  --muted-foreground: var(--fg-tertiary);
+  --primary-foreground: var(--fg-on-brand);
+  --border: var(--border-subtle);
+  --input: var(--border-default);
+  --ring: var(--border-focus);
+  --primary: var(--brand-bg);
+  --destructive: var(--danger-solid);
+
+  /* Figma에 짝 없음 (U03 결정) */
+  --card-foreground: var(--fg-primary);
+  --popover-foreground: var(--fg-primary);
+  --secondary: var(--bg-surface);
+  --secondary-foreground: var(--fg-primary);
+  --muted: var(--bg-surface);
+  --accent-foreground: var(--fg-primary);
+  --sidebar-foreground: var(--fg-secondary);
+  --sidebar-primary: var(--brand-bg);
+  --sidebar-primary-foreground: var(--fg-on-brand);
+  --sidebar-accent: var(--bg-hover);
+  --sidebar-accent-foreground: var(--fg-primary);
+  --sidebar-border: var(--border-subtle);
+  --sidebar-ring: var(--border-focus);
 }
 
 /*
@@ -151,36 +170,36 @@
  */
 @theme inline {
   /* 색: Semantic 30개 — Figma 이름 */
-  --color-bg-base: var(--sidebar);
-  --color-bg-canvas: var(--background);
-  --color-bg-surface: var(--card);
-  --color-bg-raised: var(--popover);
-  --color-bg-hover: var(--accent);
+  --color-bg-base: var(--bg-base);
+  --color-bg-canvas: var(--bg-canvas);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-raised: var(--bg-raised);
+  --color-bg-hover: var(--bg-hover);
   --color-bg-pressed: var(--bg-pressed);
   --color-bg-disabled: var(--bg-disabled);
   --color-bg-selected: var(--bg-selected);
   --color-bg-scrim: var(--bg-scrim);
 
-  --color-fg-primary: var(--foreground);
+  --color-fg-primary: var(--fg-primary);
   --color-fg-secondary: var(--fg-secondary);
-  --color-fg-tertiary: var(--muted-foreground);
+  --color-fg-tertiary: var(--fg-tertiary);
   --color-fg-disabled: var(--fg-disabled);
-  --color-fg-on-brand: var(--primary-foreground);
+  --color-fg-on-brand: var(--fg-on-brand);
   --color-fg-link: var(--fg-link);
 
-  --color-border-subtle: var(--border);
-  --color-border-default: var(--input);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
-  --color-border-focus: var(--ring);
+  --color-border-focus: var(--border-focus);
 
-  --color-brand-bg: var(--primary);
+  --color-brand-bg: var(--brand-bg);
   --color-brand-bg-hover: var(--brand-bg-hover);
   --color-brand-bg-pressed: var(--brand-bg-pressed);
   --color-brand-border: var(--brand-border);
 
   --color-danger-fg: var(--danger-fg);
   --color-danger-bg: var(--danger-bg);
-  --color-danger-solid: var(--destructive);
+  --color-danger-solid: var(--danger-solid);
 
   --color-vote-1: var(--vote-1);
   --color-vote-2: var(--vote-2);
