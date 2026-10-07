@@ -28,7 +28,6 @@
 - 디자인 값은 @docs/design.md 를 따른다. 레이아웃·컴포넌트 모양은 Figma 디자인을 따른다
 - 순서: 디자인 토큰 → 공통 컴포넌트 → 화면
 - 색·간격·폰트 크기·반경을 코드에 직접 쓰지 않는다. 항상 토큰을 쓴다
-- 화면 코드의 색 클래스는 Figma 이름 클래스만 쓴다(bg-bg-canvas, text-fg-primary, border-border-subtle). shadcn 이름 클래스(bg-background 등)는 shadcn 부품용이다 (대응표: docs/tokens.md)
 - 컴포넌트는 default / hover / pressed / disabled / focus / error 상태를 모두 만든다
 - 모든 화면에 로딩 / 빈 상태 / 에러 상태를 만든다
 - 접근성: WCAG AA 대비, 키보드로 모두 조작 가능, 포커스 표시, 이미지 대체 텍스트, 클릭 영역 44px 이상, 상태를 색만으로 구분하지 않는다
@@ -53,7 +52,7 @@
 
 ## 네이밍
 - Figma 컴포넌트 이름 = React 컴포넌트 이름(PascalCase). Figma 속성 이름 = props(camelCase), 속성 값은 소문자/kebab-case
-- Figma 변수 `bg/canvas`는 CSS 변수 `--bg-canvas`, 클래스 `bg-bg-canvas`로 옮긴다. shadcn 변수(변수 description에 적힌 이름)는 별명으로만 둔다(`--background: var(--bg-canvas)`). 화면 코드는 Figma 이름 클래스만 쓴다
+- Figma 변수 `bg/canvas`는 CSS 변수 `--bg-canvas`, 클래스 `bg-bg-canvas`로 옮긴다. shadcn 변수(변수 description에 적힌 이름)는 별명으로만 둔다(`--background: var(--bg-canvas)`). 화면 코드는 Figma 이름 클래스만 쓰고, shadcn 이름 클래스(`bg-background` 등)는 shadcn 부품용이다. 대응: /dev/tokens
 - 화면 ID(M-01 등)는 docs의 화면 목록 ID를 그대로 쓴다
 
 @AGENTS.md

@@ -102,7 +102,7 @@ export default function TokensPage() {
         <h1 className="text-title text-fg-primary">디자인 토큰</h1>
         <p className="text-body text-fg-secondary">
           개발 확인용 페이지예요. Figma 변수 이름 · CSS 변수 · Tailwind 클래스를 함께 보여
-          줘요. 색 값은 브라우저에 실제로 적용된 값을 읽어 와요. 대응표: docs/tokens.md
+          줘요. 색 값은 브라우저에 실제로 적용된 값을 읽어 와요. 대응: /dev/tokens
         </p>
       </header>
 

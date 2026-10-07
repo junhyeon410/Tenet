@@ -4,7 +4,7 @@
 
 /*
  * 디자인 토큰 — Figma 변수(DJPKBzoIPkwkPZtPqcBRpu)와 docs/design.md 기준.
- * 이름 대응표: docs/tokens.md
+ * 대응: /dev/tokens
  *
  * 1) Tailwind 기본 색·글자 크기·굵기·모서리를 지우고 토큰만 남긴다.
  *    간격(--spacing, 4px 단위)은 Tailwind 기본값을 그대로 쓴다.
@@ -266,7 +266,7 @@
 
 @layer base {
   * {
-    @apply border-border-subtle outline-border-focus/50;
+    @apply border-border-subtle outline-border-focus;
   }
   body {
     @apply bg-bg-canvas text-fg-primary text-body;

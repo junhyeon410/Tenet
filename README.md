@@ -30,7 +30,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Pretendard (n
 
 ## 디자인 토큰
 
-- 값: `docs/design.md` · 이름 대응표(Figma ↔ CSS 변수 ↔ Tailwind): `docs/tokens.md`
+- 값: `docs/design.md` · 대응: `/dev/tokens`
 - 코드: `src/app/globals.css`
 - 확인 페이지: http://localhost:3000/dev/tokens
 
