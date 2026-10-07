@@ -38,4 +38,5 @@ Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Pretendard (n
 
 - **U01** — 프로젝트 초기 설정
 - **U02** — Vercel 배포
-- **U03** — 디자인 토큰 코드화 (완료)
+- **U03** — 디자인 토큰 코드화 (완료, 확인됨)
+- **U04** — 공통 컴포넌트 + 상태 (다음)
