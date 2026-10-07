@@ -39,15 +39,15 @@ export function ColorSwatch({
   }, [cssVar]);
 
   return (
-    <li className="flex items-center gap-3 rounded-8 border border-border bg-card p-3">
+    <li className="flex items-center gap-3 rounded-8 border border-border-subtle bg-bg-surface p-3">
       <div
         aria-hidden="true"
-        className="size-11 shrink-0 rounded-4 border border-border"
+        className="size-11 shrink-0 rounded-4 border border-border-subtle"
         style={{ backgroundColor: `var(${cssVar})` }}
       />
       <div className="min-w-0">
-        <p className="text-subtitle text-foreground">{figma}</p>
-        <p className="text-caption text-muted-foreground">
+        <p className="text-subtitle text-fg-primary">{figma}</p>
+        <p className="text-caption text-fg-tertiary">
           {cssVar} · {twClass}
         </p>
         <p ref={valueRef} className="text-caption text-fg-secondary">

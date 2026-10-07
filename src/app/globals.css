@@ -145,41 +145,42 @@
 }
 
 /*
- * 4) Tailwind 클래스 — 클래스 이름 = CSS 변수 이름.
- *    예: --background → bg-background, --fg-secondary → text-fg-secondary
+ * 4) Tailwind 클래스
+ *    화면 코드용: Figma 이름 그대로 (bg/canvas → bg-bg-canvas, fg/primary → text-fg-primary)
+ *    shadcn 부품용: shadcn 이름 (bg-background 등). 화면 코드에서는 쓰지 않는다
  */
 @theme inline {
-  /* 색: Semantic */
-  --color-sidebar: var(--sidebar);
-  --color-background: var(--background);
-  --color-card: var(--card);
-  --color-popover: var(--popover);
-  --color-accent: var(--accent);
+  /* 색: Semantic 30개 — Figma 이름 */
+  --color-bg-base: var(--sidebar);
+  --color-bg-canvas: var(--background);
+  --color-bg-surface: var(--card);
+  --color-bg-raised: var(--popover);
+  --color-bg-hover: var(--accent);
   --color-bg-pressed: var(--bg-pressed);
   --color-bg-disabled: var(--bg-disabled);
   --color-bg-selected: var(--bg-selected);
   --color-bg-scrim: var(--bg-scrim);
 
-  --color-foreground: var(--foreground);
+  --color-fg-primary: var(--foreground);
   --color-fg-secondary: var(--fg-secondary);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-fg-tertiary: var(--muted-foreground);
   --color-fg-disabled: var(--fg-disabled);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-fg-on-brand: var(--primary-foreground);
   --color-fg-link: var(--fg-link);
 
-  --color-border: var(--border);
-  --color-input: var(--input);
+  --color-border-subtle: var(--border);
+  --color-border-default: var(--input);
   --color-border-strong: var(--border-strong);
-  --color-ring: var(--ring);
+  --color-border-focus: var(--ring);
 
-  --color-primary: var(--primary);
+  --color-brand-bg: var(--primary);
   --color-brand-bg-hover: var(--brand-bg-hover);
   --color-brand-bg-pressed: var(--brand-bg-pressed);
   --color-brand-border: var(--brand-border);
 
   --color-danger-fg: var(--danger-fg);
   --color-danger-bg: var(--danger-bg);
-  --color-destructive: var(--destructive);
+  --color-danger-solid: var(--destructive);
 
   --color-vote-1: var(--vote-1);
   --color-vote-2: var(--vote-2);
@@ -187,6 +188,19 @@
   --color-vote-4: var(--vote-4);
 
   /* 색: shadcn 부품용 */
+  --color-sidebar: var(--sidebar);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-accent: var(--accent);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-destructive: var(--destructive);
   --color-card-foreground: var(--card-foreground);
   --color-popover-foreground: var(--popover-foreground);
   --color-secondary: var(--secondary);
@@ -233,10 +247,10 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border-subtle outline-border-focus/50;
   }
   body {
-    @apply bg-background text-foreground text-body;
+    @apply bg-bg-canvas text-fg-primary text-body;
   }
   html {
     @apply font-sans;

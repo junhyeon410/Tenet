@@ -8,11 +8,11 @@ const colorGroups = [
   {
     title: "바탕",
     tokens: [
-      ["bg/base", "--sidebar", "bg-sidebar"],
-      ["bg/canvas", "--background", "bg-background"],
-      ["bg/surface", "--card", "bg-card"],
-      ["bg/raised", "--popover", "bg-popover"],
-      ["bg/hover", "--accent", "bg-accent"],
+      ["bg/base", "--sidebar", "bg-bg-base"],
+      ["bg/canvas", "--background", "bg-bg-canvas"],
+      ["bg/surface", "--card", "bg-bg-surface"],
+      ["bg/raised", "--popover", "bg-bg-raised"],
+      ["bg/hover", "--accent", "bg-bg-hover"],
       ["bg/pressed", "--bg-pressed", "bg-bg-pressed"],
       ["bg/disabled", "--bg-disabled", "bg-bg-disabled"],
       ["bg/selected", "--bg-selected", "bg-bg-selected"],
@@ -22,27 +22,27 @@ const colorGroups = [
   {
     title: "글자·아이콘",
     tokens: [
-      ["fg/primary", "--foreground", "text-foreground"],
+      ["fg/primary", "--foreground", "text-fg-primary"],
       ["fg/secondary", "--fg-secondary", "text-fg-secondary"],
-      ["fg/tertiary", "--muted-foreground", "text-muted-foreground"],
+      ["fg/tertiary", "--muted-foreground", "text-fg-tertiary"],
       ["fg/disabled", "--fg-disabled", "text-fg-disabled"],
-      ["fg/on-brand", "--primary-foreground", "text-primary-foreground"],
+      ["fg/on-brand", "--primary-foreground", "text-fg-on-brand"],
       ["fg/link", "--fg-link", "text-fg-link"],
     ],
   },
   {
     title: "테두리",
     tokens: [
-      ["border/subtle", "--border", "border-border"],
-      ["border/default", "--input", "border-input"],
+      ["border/subtle", "--border", "border-border-subtle"],
+      ["border/default", "--input", "border-border-default"],
       ["border/strong", "--border-strong", "border-border-strong"],
-      ["border/focus", "--ring", "border-ring"],
+      ["border/focus", "--ring", "border-border-focus"],
     ],
   },
   {
     title: "브랜드",
     tokens: [
-      ["brand/bg", "--primary", "bg-primary"],
+      ["brand/bg", "--primary", "bg-brand-bg"],
       ["brand/bg-hover", "--brand-bg-hover", "bg-brand-bg-hover"],
       ["brand/bg-pressed", "--brand-bg-pressed", "bg-brand-bg-pressed"],
       ["brand/border", "--brand-border", "border-brand-border"],
@@ -53,7 +53,7 @@ const colorGroups = [
     tokens: [
       ["danger/fg", "--danger-fg", "text-danger-fg"],
       ["danger/bg", "--danger-bg", "bg-danger-bg"],
-      ["danger/solid", "--destructive", "bg-destructive"],
+      ["danger/solid", "--destructive", "bg-danger-solid"],
     ],
   },
   {
@@ -99,7 +99,7 @@ export default function TokensPage() {
   return (
     <main className="flex w-full flex-col gap-12 px-12 py-12">
       <header className="flex flex-col gap-2">
-        <h1 className="text-title text-foreground">디자인 토큰</h1>
+        <h1 className="text-title text-fg-primary">디자인 토큰</h1>
         <p className="text-body text-fg-secondary">
           개발 확인용 페이지예요. Figma 변수 이름 · CSS 변수 · Tailwind 클래스를 함께 보여
           줘요. 색 값은 브라우저에 실제로 적용된 값을 읽어 와요. 대응표: docs/tokens.md
@@ -107,7 +107,7 @@ export default function TokensPage() {
       </header>
 
       <section aria-labelledby="colors" className="flex flex-col gap-6">
-        <h2 id="colors" className="text-heading text-foreground">
+        <h2 id="colors" className="text-heading text-fg-primary">
           색 (Semantic 30개)
         </h2>
         {colorGroups.map((group) => (
@@ -123,19 +123,19 @@ export default function TokensPage() {
       </section>
 
       <section aria-labelledby="type" className="flex flex-col gap-6">
-        <h2 id="type" className="text-heading text-foreground">
+        <h2 id="type" className="text-heading text-fg-primary">
           글자 스타일 (Pretendard Variable)
         </h2>
         <ul className="flex flex-col gap-4">
           {textStyles.map((style) => (
             <li
               key={style.name}
-              className="flex items-baseline gap-6 border-b border-border pb-4"
+              className="flex items-baseline gap-6 border-b border-border-subtle pb-4"
             >
-              <span className="w-48 shrink-0 text-caption text-muted-foreground">
+              <span className="w-48 shrink-0 text-caption text-fg-tertiary">
                 {style.className} · {style.spec}
               </span>
-              <span className={`${style.className} text-foreground`}>
+              <span className={`${style.className} text-fg-primary`}>
                 기록은 뽑고 확정은 사람이 — {style.name}
               </span>
             </li>
@@ -144,23 +144,23 @@ export default function TokensPage() {
       </section>
 
       <section aria-labelledby="spacing" className="flex flex-col gap-6">
-        <h2 id="spacing" className="text-heading text-foreground">
+        <h2 id="spacing" className="text-heading text-fg-primary">
           간격 (Tailwind 4px 단위 그대로)
         </h2>
         <ul className="flex flex-col gap-3">
           {spacings.map((space) => (
             <li key={space.name} className="flex items-center gap-6">
-              <span className="w-48 shrink-0 text-caption text-muted-foreground">
+              <span className="w-48 shrink-0 text-caption text-fg-tertiary">
                 {space.name} · p-{space.tw}, gap-{space.tw}
               </span>
-              <span aria-hidden="true" className={`${space.className} h-4 bg-primary`} />
+              <span aria-hidden="true" className={`${space.className} h-4 bg-brand-bg`} />
             </li>
           ))}
         </ul>
       </section>
 
       <section aria-labelledby="radius" className="flex flex-col gap-6">
-        <h2 id="radius" className="text-heading text-foreground">
+        <h2 id="radius" className="text-heading text-fg-primary">
           모서리
         </h2>
         <ul className="flex gap-6">
@@ -168,9 +168,9 @@ export default function TokensPage() {
             <li key={radius.name} className="flex flex-col items-center gap-2">
               <span
                 aria-hidden="true"
-                className={`${radius.className} size-24 border border-border-strong bg-card`}
+                className={`${radius.className} size-24 border border-border-strong bg-bg-surface`}
               />
-              <span className="text-caption text-muted-foreground">
+              <span className="text-caption text-fg-tertiary">
                 {radius.name} · {radius.className}
               </span>
             </li>
