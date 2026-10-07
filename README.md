@@ -26,8 +26,16 @@ npm run dev
 
 ## 기술 스택
 
-Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui
+Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Pretendard (npm `pretendard`)
+
+## 디자인 토큰
+
+- 값: `docs/design.md` · 이름 대응표(Figma ↔ CSS 변수 ↔ Tailwind): `docs/tokens.md`
+- 코드: `src/app/globals.css`
+- 확인 페이지: http://localhost:3000/dev/tokens
 
 ## 현재 진행
 
 - **U01** — 프로젝트 초기 설정
+- **U02** — Vercel 배포
+- **U03** — 디자인 토큰 코드화 (진행 중)

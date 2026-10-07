@@ -2,119 +2,233 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * 디자인 토큰 — Figma 변수(DJPKBzoIPkwkPZtPqcBRpu)와 docs/design.md 기준.
+ * 이름 대응표: docs/tokens.md
+ *
+ * 1) Tailwind 기본 색·글자 크기·굵기·모서리를 지우고 토큰만 남긴다.
+ *    간격(--spacing, 4px 단위)은 Tailwind 기본값을 그대로 쓴다.
+ */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --radius-*: initial;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* 굵기: 400, 600만 (Figma font/weight/regular, font/weight/semibold) */
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
 }
 
+/*
+ * 2) Primitive — Figma "Primitive" 모음. Semantic 정의에서만 쓴다.
+ *    화면 코드와 Tailwind 클래스에서는 쓰지 않는다.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --grey-10: #141414;
+  --grey-20: #1f1f1f;
+  --grey-30: #242424;
+  --grey-40: #292929;
+  --grey-50: #2e2e2e;
+  --grey-60: #333333;
+  --grey-70: #383838;
+  --grey-80: #3d3d3d;
+  --grey-90: #525252;
+  --grey-100: #5c5c5c;
+  --grey-110: #666666;
+  --grey-120: #adadad;
+  --grey-130: #d6d6d6;
+  --grey-140: #ebebeb;
+  --grey-white: #ffffff;
+  --grey-black: #000000;
+
+  --brand-10: #341b0e;
+  --brand-20: #452413;
+  --brand-30: #562c17;
+  --brand-40: #69341b;
+  --brand-50: #7d3b1f;
+  --brand-60: #934121;
+  --brand-70: #aa4722;
+  --brand-80: #c44a1f;
+  --brand-90: #d8542a;
+  --brand-100: #ea6036;
+  --brand-110: #f17750;
+  --brand-120: #f58e6b;
+  --brand-130: #f8a484;
+  --brand-140: #f9b9a0;
+  --brand-150: #f9cebc;
+  --brand-160: #fae2d7;
+
+  --red-fg: #ff7172;
+  --red-solid: #ce2739;
+  --red-bg: #451e1d;
+  /* 노랑·초록은 Primitive에만 있고 쓰지 않는다 (design.md 2장) */
+  --yellow-fg: #f2e384;
+  --yellow-bg: #463100;
+  --green-fg: #92c353;
+  --green-bg: #0d2e0d;
+
+  /* Typography 모음 */
+  --font-size-24: 24px;
+  --font-size-18: 18px;
+  --font-size-16: 16px;
+  --font-size-13: 13px;
+  --font-line-height-32: 32px;
+  --font-line-height-24: 24px;
+  --font-line-height-20: 20px;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/*
+ * 3) Semantic — Figma "Semantic" 모음 30개. 다크 하나만.
+ *    Figma 이름 bg/canvas → CSS 변수 --bg-canvas.
+ *    shadcn 이름이 있으면 그 이름을 쓴다 (Figma 변수 description 기준).
+ */
+:root {
+  /* 바탕 */
+  --sidebar: var(--grey-20); /* bg/base */
+  --background: var(--grey-30); /* bg/canvas */
+  --card: var(--grey-40); /* bg/surface */
+  --popover: var(--grey-60); /* bg/raised */
+  --accent: var(--grey-70); /* bg/hover */
+  --bg-pressed: var(--grey-50);
+  --bg-disabled: var(--grey-10);
+  --bg-selected: var(--brand-20);
+  --bg-scrim: rgb(0 0 0 / 60%);
+
+  /* 글자·아이콘 */
+  --foreground: var(--grey-white); /* fg/primary */
+  --fg-secondary: var(--grey-130);
+  --muted-foreground: var(--grey-120); /* fg/tertiary */
+  --fg-disabled: var(--grey-100);
+  --primary-foreground: var(--grey-white); /* fg/on-brand */
+  --fg-link: var(--brand-120);
+
+  /* 테두리 */
+  --border: var(--grey-80); /* border/subtle */
+  --input: var(--grey-110); /* border/default */
+  --border-strong: var(--grey-120);
+  --ring: var(--grey-white); /* border/focus */
+
+  /* 브랜드 */
+  --primary: var(--brand-80); /* brand/bg */
+  --brand-bg-hover: var(--brand-70);
+  --brand-bg-pressed: var(--brand-60);
+  --brand-border: var(--brand-100);
+
+  /* 오류 */
+  --danger-fg: var(--red-fg);
+  --danger-bg: var(--red-bg);
+  --destructive: var(--red-solid); /* danger/solid */
+
+  /* 투표 */
+  --vote-1: var(--brand-30);
+  --vote-2: var(--brand-50);
+  --vote-3: var(--brand-70);
+  --vote-4: var(--brand-100);
+
+  /* shadcn 부품용 — Figma에 짝이 없어 위 Semantic에 연결 (U03 결정) */
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--card);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--card);
+  --accent-foreground: var(--foreground);
+  --sidebar-foreground: var(--fg-secondary);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  color-scheme: dark;
+}
+
+/*
+ * 4) Tailwind 클래스 — 클래스 이름 = CSS 변수 이름.
+ *    예: --background → bg-background, --fg-secondary → text-fg-secondary
+ */
+@theme inline {
+  /* 색: Semantic */
+  --color-sidebar: var(--sidebar);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-accent: var(--accent);
+  --color-bg-pressed: var(--bg-pressed);
+  --color-bg-disabled: var(--bg-disabled);
+  --color-bg-selected: var(--bg-selected);
+  --color-bg-scrim: var(--bg-scrim);
+
+  --color-foreground: var(--foreground);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-fg-link: var(--fg-link);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-brand-bg-hover: var(--brand-bg-hover);
+  --color-brand-bg-pressed: var(--brand-bg-pressed);
+  --color-brand-border: var(--brand-border);
+
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-destructive: var(--destructive);
+
+  --color-vote-1: var(--vote-1);
+  --color-vote-2: var(--vote-2);
+  --color-vote-3: var(--vote-3);
+  --color-vote-4: var(--vote-4);
+
+  /* 색: shadcn 부품용 */
+  --color-card-foreground: var(--card-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* 글꼴: --font-pretendard는 layout.tsx의 next/font가 넣는다 */
+  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+  --font-heading: var(--font-pretendard), system-ui, sans-serif;
+
+  /* 글자 스타일 5개 (크기 / 줄 간격 / 굵기) */
+  --text-title: var(--font-size-24);
+  --text-title--line-height: var(--font-line-height-32);
+  --text-title--font-weight: var(--font-weight-semibold);
+  --text-heading: var(--font-size-18);
+  --text-heading--line-height: var(--font-line-height-24);
+  --text-heading--font-weight: var(--font-weight-semibold);
+  --text-subtitle: var(--font-size-16);
+  --text-subtitle--line-height: var(--font-line-height-24);
+  --text-subtitle--font-weight: var(--font-weight-semibold);
+  --text-body: var(--font-size-16);
+  --text-body--line-height: var(--font-line-height-24);
+  --text-body--font-weight: var(--font-weight-regular);
+  --text-caption: var(--font-size-13);
+  --text-caption--line-height: var(--font-line-height-20);
+  --text-caption--font-weight: var(--font-weight-regular);
+
+  /* 모서리 */
+  --radius-4: 4px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+  --radius-full: 999px;
 }
 
 @layer base {
@@ -122,7 +236,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-body;
   }
   html {
     @apply font-sans;
