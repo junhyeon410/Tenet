@@ -8,8 +8,11 @@ import { cn } from "@/lib/utils"
 export const memberLabel = (member: Member, part: Part) =>
   `${member.name}${member.isMe ? " (나)" : ""} · ${part.name}`
 
-const itemClassName =
+export const selectItemClassName =
   "flex h-8 cursor-default items-center gap-2 rounded-md px-2 text-label-md text-text-primary outline-none select-none data-highlighted:bg-bg-hover data-selected:bg-bg-selected"
+
+export const selectPopupClassName =
+  "max-h-(--available-height) w-60 overflow-y-auto rounded-lg border border-border-subtle bg-bg-elevated p-1 shadow-floating outline-none"
 
 /** 담당자 고르기. field는 폼의 입력칸(Figma "Select"), row는 상세 패널의 한 줄 */
 export function MemberSelect({
@@ -59,9 +62,9 @@ export function MemberSelect({
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner alignItemWithTrigger={false} align="start" sideOffset={4} className="z-20">
-          <Select.Popup className="max-h-(--available-height) w-60 overflow-y-auto rounded-lg border border-border-subtle bg-bg-elevated p-1 shadow-floating outline-none">
+          <Select.Popup className={selectPopupClassName}>
             {emptyOption && (
-              <Select.Item value="" className={itemClassName}>
+              <Select.Item value="" className={selectItemClassName}>
                 <Select.ItemText className="truncate">{emptyOption}</Select.ItemText>
               </Select.Item>
             )}
@@ -69,7 +72,7 @@ export function MemberSelect({
               <Select.Item
                 key={option.id}
                 value={option.id}
-                className={itemClassName}
+                className={selectItemClassName}
               >
                 <MemberAvatar name={option.name} />
                 <Select.ItemText className="truncate">{option.label}</Select.ItemText>

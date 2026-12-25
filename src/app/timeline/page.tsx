@@ -6,10 +6,10 @@ import { MOCK_TODAY, mockClosedParts, mockMe, mockParts, mockSprint, mockTeam } 
 
 export const metadata: Metadata = { title: "타임라인 · Tenet" }
 
-// S-10 타임라인. 지금은 예시 데이터만 보여 준다.
+// S-10 타임라인, S-11 보드(?view=board). 지금은 예시 데이터만 보여 준다.
 // 주소 뒤에 ?example=이름을 붙이면 그 상태의 요청을 열어 둔다 (/dev/requests에 목록이 있다)
 export default async function TimelinePage({ searchParams }: PageProps<"/timeline">) {
-  const { example } = await searchParams
+  const { example, view } = await searchParams
   const name = typeof example === "string" && Object.hasOwn(mockRequestExamples, example) ? example : ""
   const opened = name ? mockRequestExamples[name].request : null
 
@@ -20,6 +20,7 @@ export default async function TimelinePage({ searchParams }: PageProps<"/timelin
         parts={mockParts}
         requests={opened ? mockRequests.map((request) => (request.id === opened.id ? opened : request)) : mockRequests}
         openRequestId={opened?.id}
+        initialView={view === "board" ? "board" : "timeline"}
         sprint={mockSprint}
         today={MOCK_TODAY}
         closedParts={mockClosedParts}

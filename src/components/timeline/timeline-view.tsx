@@ -3,25 +3,47 @@
 import { useRef, useState } from "react"
 import { Icon } from "@/components/icon"
 import { CounterLabel } from "@/components/counter-label"
+import { RequestBoard } from "@/components/board/request-board"
+import { FilterSelect } from "@/components/filter-select"
 import { PartCard } from "@/components/timeline/part-card"
 import { RequestCreatePanel, type NewRequest } from "@/components/request/request-create-panel"
-import { RequestDetailPanel } from "@/components/request/request-detail-panel"
+import { RequestDetailPanel, type DialogName } from "@/components/request/request-detail-panel"
 import { TaskCreatePanel, type NewTask } from "@/components/task/task-create-panel"
 import { TaskDetailPanel } from "@/components/task/task-detail-panel"
 import { TimelineSprintBar } from "@/components/timeline/timeline-sprint-bar"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
 import { addDays, formatMonth, startOfWeek } from "@/lib/date"
 import { mockSendRequest } from "@/lib/mock/send-request"
 import { NOT_READY } from "@/lib/not-ready"
-import { addRequestBlocks, type TeamRequest } from "@/lib/request"
+import {
+  addRequestBlocks,
+  boardMoves,
+  findMember,
+  isOverdue,
+  roleOf,
+  stageOf,
+  type BoardMove,
+  type TeamRequest,
+} from "@/lib/request"
 import { addItem, findItem, removeItem, updateItem, type Part, type Sprint, type TimelineItem } from "@/lib/timeline"
+import { cn } from "@/lib/utils"
 
-/** S-10 타임라인 / default */
+type ViewName = "timeline" | "board"
+
+const VIEWS: { id: ViewName | null; name: string }[] = [
+  { id: "timeline", name: "타임라인" },
+  { id: null, name: "캘린더" },
+  { id: "board", name: "보드" },
+]
+
+/** S-10 타임라인과 S-11 보드. 같은 데이터를 탭으로 바꿔 보고, 옆 패널도 같이 쓴다 */
 export function TimelineView({
   parts: initialParts,
   requests: initialRequests,
   openRequestId = null,
+  initialView = "timeline",
   sprint,
   today,
   closedParts = [],
@@ -30,10 +52,18 @@ export function TimelineView({
   requests: TeamRequest[]
   /** 처음부터 열어 둘 요청 */
   openRequestId?: string | null
+  initialView?: ViewName
   sprint: Sprint
   today: string
   closedParts?: string[]
 }) {
+  const [view, setView] = useState(initialView)
+  // 보드의 파트·사람 필터. ""이면 전체
+  const [partId, setPartId] = useState("")
+  const [personId, setPersonId] = useState("")
+  // 보드에서 카드를 놓아서 연 창
+  const [droppedDialog, setDroppedDialog] = useState<DialogName | null>(null)
+  const [hasMoveFailed, setHasMoveFailed] = useState(false)
   // 기본은 모든 파트가 같은 주를 본다. 카드의 ‹ ›를 누른 파트만 몇 주 떨어져 있는지 따로 기억한다
   const [weekStart, setWeekStart] = useState(() => startOfWeek(today))
   const [partWeeks, setPartWeeks] = useState<Record<string, number>>({})
@@ -50,11 +80,22 @@ export function TimelineView({
   // 업무 패널로 돌아왔을 때 포커스를 둘 곳
   const [returnFocus, setReturnFocus] = useState<string>()
   const meId = parts.flatMap((part) => part.members).find((member) => member.isMe)?.id ?? ""
+  const me = findMember(parts, meId)
   const opener = useRef<HTMLElement | null>(null)
 
   const openTask = isCreating ? null : findItem(parts, selectedId)
   const openRequest = isCreating ? undefined : requests.find((request) => request.id === selectedId)
   const isPanelOpen = isCreating || openTask !== null || openRequest !== undefined
+
+  const person = findMember(parts, personId)
+  const boardRequests = requests.filter(
+    (request) =>
+      stageOf(request) !== null &&
+      (!partId || request.toPartId === partId || findMember(parts, request.fromId)?.part.id === partId) &&
+      (!personId || roleOf(request, person) !== "other")
+  )
+  const openCount = boardRequests.filter((request) => request.status !== "confirmed").length
+  const overdueCount = boardRequests.filter((request) => isOverdue(request, today)).length
 
   // 닫으면 패널을 열 때 눌렀던 곳으로 포커스를 돌려준다
   const rememberOpener = () => {
@@ -66,11 +107,15 @@ export function TimelineView({
     setIsRequesting(false)
     setBackToTaskId(null)
     setReturnFocus(undefined)
+    setDroppedDialog(null)
     setSelectedId(id)
   }
   const closePanel = () => {
     show(null)
-    if (isPanelOpen) opener.current?.focus()
+    if (!isPanelOpen) return
+    // 상태가 바뀌어 다른 열로 옮겨 간 카드는 새로 그려지므로 다시 찾는다
+    if (opener.current?.isConnected) opener.current.focus()
+    else if (selectedId) document.getElementById(`card-${selectedId}`)?.focus()
   }
   const selectItem = (id: string) => {
     rememberOpener()
@@ -98,6 +143,30 @@ export function TimelineView({
   const changeRequest = async (id: string, patch: Partial<TeamRequest>) => {
     await mockSendRequest()
     setRequests((prev) => prev.map((request) => (request.id === id ? { ...request, ...patch } : request)))
+  }
+  /** 보드에서 카드를 다른 열에 놓았다. 바로 옮기고, 저장하지 못하면 되돌린다 */
+  const moveRequest = async (request: TeamRequest, move: BoardMove) => {
+    setHasMoveFailed(false)
+    if ("dialog" in move) {
+      rememberOpener()
+      show(request.id)
+      return setDroppedDialog(move.dialog)
+    }
+    const replace = (next: TeamRequest) =>
+      setRequests((prev) => prev.map((candidate) => (candidate.id === next.id ? next : candidate)))
+    replace({ ...request, ...move.patch })
+    try {
+      await mockSendRequest()
+    } catch {
+      replace(request)
+      setHasMoveFailed(true)
+    }
+  }
+  // 새로고침하거나 주소를 보내도 같은 탭이 열리게 한다
+  const showView = (next: ViewName) => {
+    setView(next)
+    setHasMoveFailed(false)
+    window.history.replaceState(null, "", next === "board" ? "?view=board" : window.location.pathname)
   }
   const returnToTask = (focus: string) => {
     setIsRequesting(false)
@@ -153,79 +222,153 @@ export function TimelineView({
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto border-t px-6 pt-4 pb-10">
-          <div className="flex items-center gap-2">
-            <p aria-live="polite" className="text-title-xl">
-              {formatMonth(weekStart)}
-            </p>
-            <IconButton
-              icon="chevron-left"
-              label="모든 파트 이전 주"
-              variant="secondary"
-              onClick={() => showWeek(addDays(weekStart, -7))}
-            />
-            <IconButton
-              icon="chevron-right"
-              label="모든 파트 다음 주"
-              variant="secondary"
-              onClick={() => showWeek(addDays(weekStart, 7))}
-            />
-            <Button onClick={() => showWeek(startOfWeek(today))}>오늘</Button>
+        <div
+          className={cn(
+            "min-h-0 flex-1 border-t px-6 pt-4",
+            // 보드는 열 이름이 위에 남도록 카드 자리만 스크롤한다
+            view === "board" ? "flex flex-col" : "overflow-y-auto pb-10"
+          )}
+        >
+          <div className="flex h-8 shrink-0 items-center gap-2">
+            {view === "board" ? (
+              <p aria-live="polite" className="flex items-center gap-2 text-title-xl">
+                열린 요청 {openCount}건
+                {overdueCount > 0 && <span className="text-label-md text-text-warning">{overdueCount}건 지남</span>}
+              </p>
+            ) : (
+              <>
+                <p aria-live="polite" className="text-title-xl">
+                  {formatMonth(weekStart)}
+                </p>
+                <IconButton
+                  icon="chevron-left"
+                  label="모든 파트 이전 주"
+                  variant="secondary"
+                  onClick={() => showWeek(addDays(weekStart, -7))}
+                />
+                <IconButton
+                  icon="chevron-right"
+                  label="모든 파트 다음 주"
+                  variant="secondary"
+                  onClick={() => showWeek(addDays(weekStart, 7))}
+                />
+                <Button onClick={() => showWeek(startOfWeek(today))}>오늘</Button>
+              </>
+            )}
           </div>
 
-          <div className="mt-3 flex h-10 justify-between border-b">
+          <div className="mt-3 flex h-10 shrink-0 justify-between border-b">
             <nav aria-label="보기 방식" className="-mb-px flex gap-5">
-              <span aria-current="page" className="flex items-center border-b-2 border-text-primary text-title-sm">
-                타임라인
-              </span>
-              {["캘린더", "보드"].map((name) => (
-                <span
-                  key={name}
-                  role="link"
-                  {...NOT_READY}
-                  className="flex cursor-not-allowed items-center text-label-md text-text-tertiary"
-                >
-                  {name}
-                </span>
-              ))}
+              {VIEWS.map(({ id, name }) =>
+                id ? (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-current={view === id ? "page" : undefined}
+                    onClick={() => showView(id)}
+                    className={cn(
+                      "flex cursor-pointer items-center border-b-2 focus-visible:outline-2 focus-visible:outline-border-focus",
+                      view === id
+                        ? "border-text-primary text-title-sm"
+                        : "border-transparent text-label-md text-text-tertiary hover:text-text-primary"
+                    )}
+                  >
+                    {name}
+                  </button>
+                ) : (
+                  <span
+                    key={name}
+                    role="link"
+                    {...NOT_READY}
+                    className="flex cursor-not-allowed items-center text-label-md text-text-tertiary"
+                  >
+                    {name}
+                  </span>
+                )
+              )}
             </nav>
-            <div className="flex gap-2">
-              <Button {...NOT_READY}>
-                파트 전체
-                <Icon name="chevron-down" className="text-icon-secondary" />
-              </Button>
-              <Button {...NOT_READY}>
-                업무 · 요청
-                <Icon name="chevron-down" className="text-icon-secondary" />
-              </Button>
-              <Button {...NOT_READY}>
-                <Icon name="filter" className="text-icon-secondary" />
-                필터
-              </Button>
-            </div>
+            {view === "board" ? (
+              <div className="flex gap-2">
+                <FilterSelect
+                  label="파트"
+                  allLabel="파트 전체"
+                  value={partId}
+                  options={parts.map((part) => ({ id: part.id, label: part.name }))}
+                  onChange={setPartId}
+                />
+                <FilterSelect
+                  label="사람"
+                  allLabel="사람 전체"
+                  value={personId}
+                  // 나를 맨 위에 둔다
+                  options={parts
+                    .flatMap((part) => part.members)
+                    .sort((a, b) => Number(b.isMe ?? false) - Number(a.isMe ?? false))
+                    .map((member) => ({ id: member.id, label: member.isMe ? `${member.name} (나)` : member.name }))}
+                  onChange={setPersonId}
+                />
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <Button {...NOT_READY}>
+                  파트 전체
+                  <Icon name="chevron-down" className="text-icon-secondary" />
+                </Button>
+                <Button {...NOT_READY}>
+                  업무 · 요청
+                  <Icon name="chevron-down" className="text-icon-secondary" />
+                </Button>
+                <Button {...NOT_READY}>
+                  <Icon name="filter" className="text-icon-secondary" />
+                  필터
+                </Button>
+              </div>
+            )}
           </div>
 
-          <div className="mt-3">
-            <TimelineSprintBar sprint={sprint} weekStart={weekStart} />
-          </div>
-
-          <div className="mt-2 flex flex-col gap-3">
-            {addRequestBlocks(parts, requests).map((part) => (
-              <PartCard
-                key={part.id}
-                part={part}
-                weekStart={addDays(weekStart, (partWeeks[part.id] ?? 0) * 7)}
+          {view === "board" ? (
+            <>
+              {hasMoveFailed && (
+                <div className="mt-3">
+                  <Banner title="옮기지 못했어요" description="인터넷 연결을 확인하고 다시 옮겨 주세요." />
+                </div>
+              )}
+              <RequestBoard
+                requests={boardRequests}
+                hasAnyRequest={requests.some((request) => stageOf(request) !== null)}
+                parts={parts}
                 today={today}
-                isOpen={!closed.has(part.id)}
                 selectedId={selectedId}
-                onToggle={() => toggle(part.id)}
-                onMove={(weeks) =>
-                  setPartWeeks((prev) => ({ ...prev, [part.id]: (prev[part.id] ?? 0) + weeks }))
-                }
+                movesOf={(request) => boardMoves(request, me, today)}
                 onSelect={selectItem}
+                onMove={moveRequest}
               />
-            ))}
-          </div>
+            </>
+          ) : (
+            <>
+              <div className="mt-3">
+                <TimelineSprintBar sprint={sprint} weekStart={weekStart} />
+              </div>
+
+              <div className="mt-2 flex flex-col gap-3">
+                {addRequestBlocks(parts, requests).map((part) => (
+                  <PartCard
+                    key={part.id}
+                    part={part}
+                    weekStart={addDays(weekStart, (partWeeks[part.id] ?? 0) * 7)}
+                    today={today}
+                    isOpen={!closed.has(part.id)}
+                    selectedId={selectedId}
+                    onToggle={() => toggle(part.id)}
+                    onMove={(weeks) =>
+                      setPartWeeks((prev) => ({ ...prev, [part.id]: (prev[part.id] ?? 0) + weeks }))
+                    }
+                    onSelect={selectItem}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -278,7 +421,9 @@ export function TimelineView({
       )}
       {openRequest && (
         <RequestDetailPanel
-          key={openRequest.id}
+          // 놓아서 연 창은 이미 열려 있던 패널에서도 떠야 해서 새로 그린다
+          key={`${openRequest.id}-${droppedDialog ?? ""}`}
+          initialDialog={droppedDialog}
           request={openRequest}
           parts={parts}
           meId={meId}

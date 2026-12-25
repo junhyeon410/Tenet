@@ -1,4 +1,4 @@
-import { diffDays } from "@/lib/date"
+import { diffDays, formatShort } from "@/lib/date"
 import type { Member, Part, TimelineItem } from "@/lib/timeline"
 
 export type RequestStatus =
@@ -121,3 +121,71 @@ export function toWebLink(text: string) {
 }
 
 export const linkHost = (link: string) => new URL(link).hostname.replace(/^www\./, "")
+
+/** 지금 답해야 하는 사람. 파트로 보내서 담당자가 아직 없으면 undefined, 끝난 요청은 해준 사람 */
+export function waitingFor({ status, proposal, fromId, toMemberId }: TeamRequest) {
+  if (proposal) return proposal.byId === fromId ? toMemberId : fromId
+  return status === "delivered" ? fromId : toMemberId
+}
+
+export const isOverdue = ({ status, due }: TeamRequest, today: string) =>
+  due < today && status !== "confirmed" && status !== "declined"
+
+/** 보드의 요청 열. 거절된 요청은 보드에 없다 */
+export type BoardStage = "requested" | "accepted" | "delivered" | "confirmed"
+
+export const BOARD_STAGES: { id: BoardStage; title: string }[] = [
+  { id: "requested", title: "요청됨" },
+  { id: "accepted", title: "수락" },
+  { id: "delivered", title: "전달됨" },
+  { id: "confirmed", title: "확인" },
+]
+
+export function stageOf({ status }: TeamRequest): BoardStage | null {
+  if (status === "declined") return null
+  return status === "revising" ? "accepted" : status
+}
+
+/** 상대가 제안한 날짜를 받아들인다. 수락 전이었으면 날짜를 맞춘 것이 곧 수락이다 */
+export const acceptProposal = (request: TeamRequest, due: string, today: string): Partial<TeamRequest> => ({
+  due,
+  proposal: undefined,
+  ...(request.status === "requested" && { status: "accepted", acceptedOn: today }),
+})
+
+/** 카드를 다른 열에 놓았을 때 할 일. 바로 바뀌거나(patch), 내용을 써야 해서 창을 연다(dialog) */
+export type BoardMove = { label: string } & ({ patch: Partial<TeamRequest> } | { dialog: "deliver" | "revise" })
+
+/**
+ * 내가 이 카드를 놓을 수 있는 열. 요청 상세의 버튼과 같은 일만 할 수 있고,
+ * 남의 차례이거나 끝난 요청이면 비어 있어서 끌 수 없다
+ */
+export function boardMoves(
+  request: TeamRequest,
+  me: { member: Member; part: Part } | null,
+  today: string
+): Partial<Record<BoardStage, BoardMove>> {
+  const { status, proposal } = request
+  const role = roleOf(request, me)
+  if (!me || role === "other") return {}
+  if (status === "requested") {
+    if (!proposal)
+      return role === "receiver"
+        ? { accepted: { label: "수락", patch: { status: "accepted", acceptedOn: today, toMemberId: me.member.id } } }
+        : {}
+    if (proposal.byId === me.member.id) return {}
+    return {
+      accepted: { label: `${formatShort(proposal.due)}로 수락`, patch: acceptProposal(request, proposal.due, today) },
+    }
+  }
+  // 상대가 제안한 날짜에 먼저 답해야 한다
+  if (proposal && proposal.byId !== me.member.id) return {}
+  if (stageOf(request) === "accepted" && role === "receiver")
+    return { delivered: { label: "전달하기", dialog: "deliver" } }
+  if (status === "delivered" && role === "sender")
+    return {
+      accepted: { label: "수정 요청", dialog: "revise" },
+      confirmed: { label: "확인 완료", patch: { status: "confirmed", confirmedAt: "방금" } },
+    }
+  return {}
+}

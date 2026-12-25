@@ -13,6 +13,7 @@ import { IconButton } from "@/components/ui/icon-button"
 import { formatLong, formatWithWeekday } from "@/lib/date"
 import { NOT_READY } from "@/lib/not-ready"
 import {
+  acceptProposal,
   describeDue,
   findMember,
   personLabel,
@@ -25,7 +26,7 @@ import { findItem, type Part } from "@/lib/timeline"
 const PANEL_TITLE = { sender: "보낸 요청", receiver: "받은 요청", other: "요청" }
 const NOW = "방금"
 
-type DialogName = "adjust" | "decline" | "deliver" | "revise"
+export type DialogName = "adjust" | "decline" | "deliver" | "revise"
 
 /** P-02 요청 상세. 보낸 쪽과 받는 쪽이 같은 화면을 보고, 지금 할 일이 있는 쪽에만 버튼 카드가 보인다 */
 export function RequestDetailPanel({
@@ -33,6 +34,7 @@ export function RequestDetailPanel({
   parts,
   meId,
   today,
+  initialDialog = null,
   onChange,
   onOpenTask,
   onClose,
@@ -41,12 +43,14 @@ export function RequestDetailPanel({
   parts: Part[]
   meId: string
   today: string
+  /** 보드에서 카드를 놓아서 열었을 때 바로 띄울 창 */
+  initialDialog?: DialogName | null
   /** 저장하지 못하면 reject한다 */
   onChange: (patch: Partial<TeamRequest>) => Promise<void>
   onOpenTask: (id: string) => void
   onClose: () => void
 }) {
-  const [dialog, setDialog] = useState<DialogName | null>(null)
+  const [dialog, setDialog] = useState(initialDialog)
   const [hasFailed, setHasFailed] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const dialogOpener = useRef<HTMLElement | null>(null)
@@ -200,14 +204,7 @@ export function RequestDetailPanel({
         <RequestActionCard title="제안받은 날짜를 확인해 주세요">
           <ActionButton
             variant="primary"
-            onClick={() =>
-              act({
-                due: proposal.due,
-                proposal: undefined,
-                // 수락 전이었으면 날짜를 맞춘 것이 곧 수락이다
-                ...(status === "requested" && { status: "accepted", acceptedOn: today }),
-              })
-            }
+            onClick={() => act(acceptProposal(request, proposal.due, today))}
           >
             {formatLong(proposal.due)}로 수락
           </ActionButton>

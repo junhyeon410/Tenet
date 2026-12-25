@@ -107,6 +107,19 @@ export const mockRequests: TeamRequest[] = [
     acceptedOn: "2026-12-07",
     messages: [],
   },
+  {
+    id: "r5",
+    title: "예상 사용자 수 정리",
+    taskId: "t17",
+    fromId: "hyunwoo",
+    toPartId: "plan",
+    toMemberId: "seoyeon",
+    due: "2026-12-11",
+    status: "requested",
+    sentAt: "오늘 오전 10:05",
+    proposal: { byId: "seoyeon", at: "오늘 오전 11:15", due: "2026-12-14", reason: "QA 시나리오 먼저 쓰고 할게요" },
+    messages: [],
+  },
 ]
 
 const acceptedIcon: TeamRequest = { ...appIcon, status: "accepted", acceptedOn: "2026-12-09" }
