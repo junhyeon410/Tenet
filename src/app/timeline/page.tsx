@@ -10,7 +10,7 @@ export default function TimelinePage() {
   return (
     <AppShell team={mockTeam} me={mockMe} current="timeline">
       <TimelineView parts={mockParts} sprint={mockSprint} today={MOCK_TODAY} closedParts={mockClosedParts} />
-      <p className="pointer-events-none fixed bottom-2 left-84 rounded-full bg-bg-emphasis px-3 py-1 text-label-sm text-text-secondary">
+      <p className="pointer-events-none fixed bottom-20 left-22 rounded-full bg-bg-emphasis px-3 py-1 text-label-sm text-text-secondary">
         예시 데이터
       </p>
     </AppShell>
