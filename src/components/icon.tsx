@@ -66,6 +66,13 @@ const paths = {
       <circle cx={8} cy={13.5} r={1.333} fill="currentColor" stroke="none" />
     </>
   ),
+  check: <path d="M3.667 8.333 6.333 11l6-6" />,
+  info: (
+    <>
+      <circle cx={8} cy={8} r={5.333} />
+      <path d="M8 7.667v3M8 5.5h.007" />
+    </>
+  ),
   filter: <path d="M2.667 4.667h10.666M4.667 8h6.666M6.667 11.333h2.666" />,
   "chevron-left": <path d="M9.333 4.667 6 8l3.333 3.333" />,
   "chevron-right": <path d="M6.667 4.667 10 8l-3.333 3.333" />,

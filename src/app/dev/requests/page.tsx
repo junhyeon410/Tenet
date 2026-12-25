@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { MOCK_INVITE_CODE } from "@/lib/mock/invite"
 import { mockNotificationExamples, mockPushExamples } from "@/lib/mock/notifications"
 import { mockRequestExamples } from "@/lib/mock/requests"
 
@@ -33,6 +34,17 @@ export default function RequestStatesPage() {
         param="push"
         examples={Object.entries(mockPushExamples).map(([name, { label }]) => ({ name, label }))}
       />
+      <h2 className="text-title-lg">가입 흐름</h2>
+      <LinkList
+        links={[
+          { href: "/login", label: "로그인" },
+          { href: "/login?error", label: "로그인 실패" },
+          { href: "/start", label: "팀 만들기" },
+          { href: `/join/${MOCK_INVITE_CODE}`, label: "초대받아 들어오기" },
+          { href: "/join/expired", label: "만료된 초대 링크" },
+          { href: "/install", label: "앱 설치" },
+        ]}
+      />
     </main>
   )
 }
@@ -45,11 +57,17 @@ function ExampleList({
   examples: { name: string; label: string; detail?: string }[]
 }) {
   return (
+    <LinkList links={examples.map(({ name, ...example }) => ({ href: `/timeline?${param}=${name}`, ...example }))} />
+  )
+}
+
+function LinkList({ links }: { links: { href: string; label: string; detail?: string }[] }) {
+  return (
     <ul className="flex flex-col gap-2">
-      {examples.map(({ name, label, detail }) => (
-        <li key={name}>
+      {links.map(({ href, label, detail }) => (
+        <li key={href}>
           <Link
-            href={`/timeline?${param}=${name}`}
+            href={href}
             className="flex min-h-11 items-center gap-3 rounded-md border border-border-default bg-bg-control px-4 py-3 hover:bg-bg-control-hover focus-visible:outline-2 focus-visible:outline-border-focus"
           >
             <span className="flex-1 text-label-md">{label}</span>
