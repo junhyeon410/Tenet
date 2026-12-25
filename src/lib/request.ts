@@ -154,7 +154,10 @@ export const acceptProposal = (request: TeamRequest, due: string, today: string)
 })
 
 /** 카드를 다른 열에 놓았을 때 할 일. 바로 바뀌거나(patch), 내용을 써야 해서 창을 연다(dialog) */
-export type BoardMove = { label: string } & ({ patch: Partial<TeamRequest> } | { dialog: "deliver" | "revise" })
+export type BoardMove = { label: string } & (
+  | { patch: Partial<TeamRequest>; /** 옮긴 뒤 알림에 쓰는 글 */ done: string }
+  | { dialog: "deliver" | "revise" }
+)
 
 /**
  * 내가 이 카드를 놓을 수 있는 열. 요청 상세의 버튼과 같은 일만 할 수 있고,
@@ -171,11 +174,21 @@ export function boardMoves(
   if (status === "requested") {
     if (!proposal)
       return role === "receiver"
-        ? { accepted: { label: "수락", patch: { status: "accepted", acceptedOn: today, toMemberId: me.member.id } } }
+        ? {
+            accepted: {
+              label: "수락",
+              patch: { status: "accepted", acceptedOn: today, toMemberId: me.member.id },
+              done: "요청을 수락했어요",
+            },
+          }
         : {}
     if (proposal.byId === me.member.id) return {}
     return {
-      accepted: { label: `${formatShort(proposal.due)}로 수락`, patch: acceptProposal(request, proposal.due, today) },
+      accepted: {
+        label: `${formatShort(proposal.due)}로 수락`,
+        patch: acceptProposal(request, proposal.due, today),
+        done: `${formatShort(proposal.due)}로 수락했어요`,
+      },
     }
   }
   // 상대가 제안한 날짜에 먼저 답해야 한다
@@ -185,7 +198,11 @@ export function boardMoves(
   if (status === "delivered" && role === "sender")
     return {
       accepted: { label: "수정 요청", dialog: "revise" },
-      confirmed: { label: "확인 완료", patch: { status: "confirmed", confirmedAt: "방금" } },
+      confirmed: {
+        label: "확인 완료",
+        patch: { status: "confirmed", confirmedAt: "방금" },
+        done: "요청을 확인 완료했어요",
+      },
     }
   return {}
 }

@@ -30,7 +30,6 @@ export function RequestBoard({
 }) {
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [overStage, setOverStage] = useState<BoardStage | null>(null)
-  const [announcement, setAnnouncement] = useState("")
 
   const dragging = requests.find((request) => request.id === draggingId)
   const moves = dragging ? movesOf(dragging) : {}
@@ -49,9 +48,6 @@ export function RequestBoard({
 
   return (
     <div className="-mx-6 min-h-0 flex-1 overflow-auto px-6">
-      <p aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
       <div className="grid min-h-full min-w-max grid-cols-[repeat(4,minmax(--spacing(65),1fr))] gap-3">
         {BOARD_STAGES.map(({ id, title }) => {
           const cards = requests
@@ -78,7 +74,6 @@ export function RequestBoard({
                 if (!move || !dragging) return
                 event.preventDefault()
                 endDrag()
-                if ("patch" in move) setAnnouncement(`${dragging.title}, ${move.label}`)
                 onMove(dragging, move)
               }}
               className={cn("flex min-w-0 flex-col pb-6", isBlocked && "opacity-40")}
@@ -107,7 +102,17 @@ export function RequestBoard({
                   )}
                 </h2>
               </div>
-              <div className={cn("flex flex-1 flex-col gap-2 rounded-lg pt-2", isOver && "bg-bg-hover")}>
+              <div className="relative isolate flex flex-1 flex-col gap-2 pt-2">
+                {/* 집으면 놓을 수 있는 열에 점선이 생기고, 그 위로 가져가면 안이 밝아진다 */}
+                {move && (
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute -inset-x-1 top-1 -bottom-1 -z-10 rounded-xl border border-border-field",
+                      isOver ? "bg-bg-selected" : "border-dashed"
+                    )}
+                  />
+                )}
                 {cards.map((request) => (
                   <BoardRequestCard
                     key={request.id}

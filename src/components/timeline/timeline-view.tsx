@@ -11,9 +11,9 @@ import { RequestDetailPanel, type DialogName } from "@/components/request/reques
 import { TaskCreatePanel, type NewTask } from "@/components/task/task-create-panel"
 import { TaskDetailPanel } from "@/components/task/task-detail-panel"
 import { TimelineSprintBar } from "@/components/timeline/timeline-sprint-bar"
-import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
+import { Toast, type ToastContent } from "@/components/ui/toast"
 import { addDays, formatMonth, startOfWeek } from "@/lib/date"
 import { mockSendRequest } from "@/lib/mock/send-request"
 import { NOT_READY } from "@/lib/not-ready"
@@ -63,7 +63,7 @@ export function TimelineView({
   const [personId, setPersonId] = useState("")
   // 보드에서 카드를 놓아서 연 창
   const [droppedDialog, setDroppedDialog] = useState<DialogName | null>(null)
-  const [hasMoveFailed, setHasMoveFailed] = useState(false)
+  const [toast, setToast] = useState<(ToastContent & { id: string }) | null>(null)
   // 기본은 모든 파트가 같은 주를 본다. 카드의 ‹ ›를 누른 파트만 몇 주 떨어져 있는지 따로 기억한다
   const [weekStart, setWeekStart] = useState(() => startOfWeek(today))
   const [partWeeks, setPartWeeks] = useState<Record<string, number>>({})
@@ -142,11 +142,13 @@ export function TimelineView({
   }
   const changeRequest = async (id: string, patch: Partial<TeamRequest>) => {
     await mockSendRequest()
+    // 그 사이 다른 일을 했으면 앞의 이동은 더 되돌릴 수 없다
+    setToast(null)
     setRequests((prev) => prev.map((request) => (request.id === id ? { ...request, ...patch } : request)))
   }
   /** 보드에서 카드를 다른 열에 놓았다. 바로 옮기고, 저장하지 못하면 되돌린다 */
   const moveRequest = async (request: TeamRequest, move: BoardMove) => {
-    setHasMoveFailed(false)
+    setToast(null)
     if ("dialog" in move) {
       rememberOpener()
       show(request.id)
@@ -155,17 +157,36 @@ export function TimelineView({
     const replace = (next: TeamRequest) =>
       setRequests((prev) => prev.map((candidate) => (candidate.id === next.id ? next : candidate)))
     replace({ ...request, ...move.patch })
+    const showToast = (content: ToastContent) => setToast({ id: crypto.randomUUID(), ...content })
+    const undo = async () => {
+      setToast(null)
+      try {
+        await mockSendRequest()
+        replace(request)
+      } catch {
+        showToast({
+          tone: "danger",
+          message: "되돌리지 못했어요",
+          action: { label: "다시 시도", onSelect: undo },
+        })
+      }
+    }
     try {
       await mockSendRequest()
+      showToast({ message: move.done, action: { label: "되돌리기", onSelect: undo } })
     } catch {
       replace(request)
-      setHasMoveFailed(true)
+      showToast({
+        tone: "danger",
+        message: "옮기지 못했어요",
+        action: { label: "다시 시도", onSelect: () => moveRequest(request, move) },
+      })
     }
   }
   // 새로고침하거나 주소를 보내도 같은 탭이 열리게 한다
   const showView = (next: ViewName) => {
     setView(next)
-    setHasMoveFailed(false)
+    setToast(null)
     window.history.replaceState(null, "", next === "board" ? "?view=board" : window.location.pathname)
   }
   const returnToTask = (focus: string) => {
@@ -200,7 +221,7 @@ export function TimelineView({
       className="relative flex min-h-0 flex-1"
       onKeyDown={(event) => event.key === "Escape" && !event.defaultPrevented && goBack()}
     >
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between px-6">
           <h1 className="text-title-lg">타임라인</h1>
           <div className="flex gap-2">
@@ -327,23 +348,16 @@ export function TimelineView({
           </div>
 
           {view === "board" ? (
-            <>
-              {hasMoveFailed && (
-                <div className="mt-3">
-                  <Banner title="옮기지 못했어요" description="인터넷 연결을 확인하고 다시 옮겨 주세요." />
-                </div>
-              )}
-              <RequestBoard
-                requests={boardRequests}
-                hasAnyRequest={requests.some((request) => stageOf(request) !== null)}
-                parts={parts}
-                today={today}
-                selectedId={selectedId}
-                movesOf={(request) => boardMoves(request, me, today)}
-                onSelect={selectItem}
-                onMove={moveRequest}
-              />
-            </>
+            <RequestBoard
+              requests={boardRequests}
+              hasAnyRequest={requests.some((request) => stageOf(request) !== null)}
+              parts={parts}
+              today={today}
+              selectedId={selectedId}
+              movesOf={(request) => boardMoves(request, me, today)}
+              onSelect={selectItem}
+              onMove={moveRequest}
+            />
           ) : (
             <>
               <div className="mt-3">
@@ -370,6 +384,7 @@ export function TimelineView({
             </>
           )}
         </div>
+        {toast && <Toast key={toast.id} {...toast} onClose={() => setToast(null)} />}
       </div>
 
       {isCreating && (
