@@ -3,8 +3,6 @@ import { Icon } from "@/components/icon"
 import { NotificationItem } from "@/components/notification/notification-item"
 import { SidePanel } from "@/components/side-panel"
 import { Button } from "@/components/ui/button"
-import { IconButton } from "@/components/ui/icon-button"
-import { NOT_READY } from "@/lib/not-ready"
 import { describeNotification, groupByDay, type AppNotification } from "@/lib/notification"
 import { findMember, type TeamRequest } from "@/lib/request"
 import type { Part } from "@/lib/timeline"
@@ -50,21 +48,18 @@ export function NotificationPanel({
       title="알림"
       onClose={onClose}
       actions={
-        <>
-          {hasUnread && (
-            <Button
-              variant="invisible"
-              onClick={() => {
-                onReadAll()
-                // 누르면 버튼이 사라지므로 포커스를 목록으로 옮긴다
-                listRef.current?.focus()
-              }}
-            >
-              모두 읽음
-            </Button>
-          )}
-          <IconButton icon="settings" label="알림 설정" {...NOT_READY} />
-        </>
+        hasUnread && (
+          <Button
+            variant="invisible"
+            onClick={() => {
+              onReadAll()
+              // 누르면 버튼이 사라지므로 포커스를 목록으로 옮긴다
+              listRef.current?.focus()
+            }}
+          >
+            모두 읽음
+          </Button>
+        )
       }
     >
       {renderBody()}
