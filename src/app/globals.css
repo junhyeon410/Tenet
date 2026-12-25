@@ -28,24 +28,6 @@
  *    화면 코드와 Tailwind 클래스에서는 쓰지 않는다.
  */
 :root {
-  /* 옛 grey 단계: 새 Semantic은 쓰지 않는다 (지울 후보) */
-  --grey-10: #141414;
-  --grey-20: #1f1f1f;
-  --grey-30: #242424;
-  --grey-40: #292929;
-  --grey-50: #2e2e2e;
-  --grey-60: #333333;
-  --grey-70: #383838;
-  --grey-80: #3d3d3d;
-  --grey-90: #525252;
-  --grey-100: #5c5c5c;
-  --grey-110: #666666;
-  --grey-120: #adadad;
-  --grey-130: #d6d6d6;
-  --grey-140: #ebebeb;
-  --grey-white: #ffffff;
-  --grey-black: #000000;
-
   --brand-10: #341b0e;
   --brand-20: #452413;
   --brand-30: #562c17;
@@ -63,14 +45,7 @@
   --brand-150: #f9cebc;
   --brand-160: #fae2d7;
 
-  --red-fg: #ff7172;
   --red-solid: #ce2739;
-  --red-bg: #451e1d;
-  /* 노랑·초록과 red-fg·red-bg는 새 Semantic에서 쓰지 않는다 (지울 후보) */
-  --yellow-fg: #f2e384;
-  --yellow-bg: #463100;
-  --green-fg: #92c353;
-  --green-bg: #0d2e0d;
 
   /* Typography 모음 */
   --font-size-24: 24px;
@@ -85,9 +60,6 @@
   --font-line-height-22: 22px;
   --font-line-height-20: 20px;
   --font-line-height-16: 16px;
-  /* 옛 토큰 (지울 후보) */
-  --font-size-18: 18px;
-  --font-size-13: 13px;
 }
 
 /*
@@ -189,12 +161,6 @@
 
   /* 그림자 색 */
   --shadow-color: rgb(0 0 0 / 40%);
-
-  /* 옛 토큰 (새 표에 없음, 지울 후보): 투표 */
-  --vote-1: var(--brand-30);
-  --vote-2: var(--brand-50);
-  --vote-3: var(--brand-70);
-  --vote-4: var(--brand-100);
 
   color-scheme: dark;
 }
@@ -326,12 +292,6 @@
   --color-part-8-border-subtle: var(--part-8-border-subtle);
   --color-part-8-fg: var(--part-8-fg);
 
-  /* 옛 토큰 (지울 후보) */
-  --color-vote-1: var(--vote-1);
-  --color-vote-2: var(--vote-2);
-  --color-vote-3: var(--vote-3);
-  --color-vote-4: var(--vote-4);
-
   /* 색: shadcn 부품용 */
   --color-sidebar: var(--sidebar);
   --color-background: var(--background);
@@ -412,9 +372,6 @@
   --radius-lg: 8px;
   --radius-xl: 12px;
   --radius-full: 999px;
-  /* 옛 토큰 (지울 후보) */
-  --radius-16: 16px;
-  --radius-24: 24px;
 
   /* 그림자: 본문 위에 뜨는 것에만 (메뉴·패널 / 모달 / 끌고 있는 블록) */
   --shadow-floating: 0 4px 16px var(--shadow-color);
