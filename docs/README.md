@@ -8,7 +8,7 @@
 | [40-sprint-plan.md](40-sprint-plan.md) | 1~4차 범위, 1-A~1-D 배포 단계 | 기준 문서. 범위가 PRD와 다르면 이쪽 |
 | [tech.md](tech.md) | 기술 스택, 로그인·초대·설치, 보안, 비용 | PRD v6에서 지금도 유효한 것만 옮김 |
 | [42-wireframe-plan-phase1.md](42-wireframe-plan-phase1.md) | 1차 화면 목록, 흐름, 그릴 순서 | **1장 제안 A~D는 미정** |
-| [design.md](design.md) | 토큰 값과 코드 규칙 | 10월 값. 와이어가 끝난 뒤 바꿀 예정. 맨 위 서비스 설명은 옛 방향 |
+| [design.md](design.md) | 토큰 값과 코드 규칙 | 2026-12-25 확정 |
 
 "저장소에 없음"이라고 적힌 문서(decisions, 28, 30, 31번)는 배경 자료라 넣지 않았다.
 

@@ -6,17 +6,20 @@
  * 디자인 토큰 — Figma 변수(DJPKBzoIPkwkPZtPqcBRpu)와 docs/design.md 기준.
  * 대응: /dev/tokens
  *
- * 1) Tailwind 기본 색·글자 크기·굵기·모서리를 지우고 토큰만 남긴다.
+ * 1) Tailwind 기본 색·글자 크기·굵기·모서리·그림자를 지우고 토큰만 남긴다.
  *    간격(--spacing, 4px 단위)은 Tailwind 기본값을 그대로 쓴다.
+ *    쓰는 간격은 spacing/2·4·6·8·12·16·20·24·32·40뿐 (p-0.5·1·1.5·2·3·4·5·6·8·10)
  */
 @theme {
   --color-*: initial;
   --text-*: initial;
   --font-weight-*: initial;
   --radius-*: initial;
+  --shadow-*: initial;
 
-  /* 굵기: 400, 600만 (Figma font/weight/regular, font/weight/semibold) */
+  /* 굵기: 400, 500, 600만 */
   --font-weight-regular: 400;
+  --font-weight-medium: 500;
   --font-weight-semibold: 600;
 }
 
@@ -25,6 +28,7 @@
  *    화면 코드와 Tailwind 클래스에서는 쓰지 않는다.
  */
 :root {
+  /* 옛 grey 단계: 새 Semantic은 쓰지 않는다 (지울 후보) */
   --grey-10: #141414;
   --grey-20: #1f1f1f;
   --grey-30: #242424;
@@ -62,7 +66,7 @@
   --red-fg: #ff7172;
   --red-solid: #ce2739;
   --red-bg: #451e1d;
-  /* 노랑·초록은 Primitive에만 있고 쓰지 않는다 (design.md 2장) */
+  /* 노랑·초록과 red-fg·red-bg는 새 Semantic에서 쓰지 않는다 (지울 후보) */
   --yellow-fg: #f2e384;
   --yellow-bg: #463100;
   --green-fg: #92c353;
@@ -70,56 +74,123 @@
 
   /* Typography 모음 */
   --font-size-24: 24px;
-  --font-size-18: 18px;
+  --font-size-20: 20px;
   --font-size-16: 16px;
-  --font-size-13: 13px;
+  --font-size-14: 14px;
+  --font-size-12: 12px;
   --font-line-height-32: 32px;
+  --font-line-height-28: 28px;
+  --font-line-height-26: 26px;
   --font-line-height-24: 24px;
+  --font-line-height-22: 22px;
   --font-line-height-20: 20px;
+  --font-line-height-16: 16px;
+  /* 옛 토큰 (지울 후보) */
+  --font-size-18: 18px;
+  --font-size-13: 13px;
 }
 
 /*
- * 3) Semantic — Figma "Semantic" 모음 30개. 다크 하나만.
- *    CSS 변수 이름 = Figma 이름 (bg/canvas → --bg-canvas). Primitive를 가리킨다.
+ * 3) Semantic — 2026-12-25에 확정한 값 (docs/design.md 1·2장). 다크 하나만.
+ *    CSS 변수 이름 = Figma 이름에서 /만 -로 (bg/canvas → --bg-canvas)
  */
 :root {
-  /* 바탕 */
-  --bg-base: var(--grey-20);
-  --bg-canvas: var(--grey-30);
-  --bg-surface: var(--grey-40);
-  --bg-raised: var(--grey-60);
-  --bg-hover: var(--grey-70);
-  --bg-pressed: var(--grey-50);
-  --bg-disabled: var(--grey-10);
-  --bg-selected: var(--brand-20);
-  --bg-scrim: rgb(0 0 0 / 60%);
+  /* 바탕 (위로 올라올수록 밝다) */
+  --bg-canvas: #191919;
+  --bg-subtle: #191919;
+  --bg-muted: #202020;
+  --bg-elevated: #252525;
+  --bg-control: #2c2c2c;
+  --bg-control-hover: #333333;
+  --bg-control-pressed: #3a3a3a;
+  --bg-emphasis: #383838;
+  --bg-segment-selected: #4a4a4a;
+  --bg-hover: rgb(255 255 255 / 5.5%);
+  --bg-pressed: rgb(255 255 255 / 8%);
+  --bg-selected: rgb(255 255 255 / 8%);
+  --bg-disabled: rgb(255 255 255 / 3%);
+  --bg-overlay: rgb(15 15 15 / 60%);
 
-  /* 글자·아이콘 */
-  --fg-primary: var(--grey-white);
-  --fg-secondary: var(--grey-130);
-  --fg-tertiary: var(--grey-120);
-  --fg-disabled: var(--grey-100);
-  --fg-on-brand: var(--grey-white);
-  --fg-link: var(--brand-120);
+  /* 글자 */
+  --text-primary: #d4d4d4;
+  --text-secondary: #ababab;
+  --text-tertiary: #9b9b9b;
+  --text-disabled: #5a5a5a;
+  --text-on-brand: #ffffff;
+  --text-brand: var(--brand-120);
+
+  /* 아이콘 */
+  --icon-primary: #d4d4d4;
+  --icon-secondary: #9b9b9b;
+  --icon-disabled: #5a5a5a;
+  --icon-brand: var(--brand-100);
+  --icon-danger: #eaac9f;
+  --icon-warning: #d9ae5c;
 
   /* 테두리 */
-  --border-subtle: var(--grey-80);
-  --border-default: var(--grey-110);
-  --border-strong: var(--grey-120);
-  --border-focus: var(--grey-white);
+  --border-subtle: #2a2a2a;
+  --border-default: #333333;
+  --border-strong: #4a4a4a;
+  --border-field: #787878;
+  --border-focus: var(--brand-110);
+  --border-danger: #eaac9f;
 
   /* 브랜드 */
-  --brand-bg: var(--brand-80);
-  --brand-bg-hover: var(--brand-70);
-  --brand-bg-pressed: var(--brand-60);
-  --brand-border: var(--brand-100);
+  --bg-brand: var(--brand-80);
+  --bg-brand-hover: var(--brand-70);
+  --bg-brand-pressed: var(--brand-60);
+  --border-brand: var(--brand-100);
+  --bg-brand-subtle: rgb(234 96 54 / 20%);
 
-  /* 오류 */
-  --danger-fg: var(--red-fg);
-  --danger-bg: var(--red-bg);
-  --danger-solid: var(--red-solid);
+  /* 상태 */
+  --bg-warning-subtle: #41361f;
+  --text-warning: #d9ae5c;
+  --bg-info-subtle: #1f3242;
+  --text-info: #6f9ce0;
+  --bg-success-subtle: #263a2d;
+  --text-success: #6dba87;
+  --bg-danger-subtle: #672316;
+  --text-danger: #eaac9f;
+  --bg-danger: var(--red-solid);
 
-  /* 투표 */
+  /* 파트 1~8 — border와 fg는 같은 값, border-subtle은 border의 32% */
+  --part-1-bg: #4a2a37;
+  --part-1-border: #e68aaf;
+  --part-1-border-subtle: rgb(230 138 175 / 32%);
+  --part-1-fg: #e68aaf;
+  --part-2-bg: #3f3414;
+  --part-2-border: #c8a747;
+  --part-2-border-subtle: rgb(200 167 71 / 32%);
+  --part-2-fg: #c8a747;
+  --part-3-bg: #263c24;
+  --part-3-border: #7ebe77;
+  --part-3-border-subtle: rgb(126 190 119 / 32%);
+  --part-3-fg: #7ebe77;
+  --part-4-bg: #153e32;
+  --part-4-border: #47c3a2;
+  --part-4-border-subtle: rgb(71 195 162 / 32%);
+  --part-4-fg: #47c3a2;
+  --part-5-bg: #0f3c45;
+  --part-5-border: #31bdda;
+  --part-5-border-subtle: rgb(49 189 218 / 32%);
+  --part-5-fg: #31bdda;
+  --part-6-bg: #23364f;
+  --part-6-border: #75aef5;
+  --part-6-border-subtle: rgb(117 174 245 / 32%);
+  --part-6-fg: #75aef5;
+  --part-7-bg: #32324e;
+  --part-7-border: #a2a0f4;
+  --part-7-border-subtle: rgb(162 160 244 / 32%);
+  --part-7-fg: #a2a0f4;
+  --part-8-bg: #3f2d47;
+  --part-8-border: #c693e0;
+  --part-8-border-subtle: rgb(198 147 224 / 32%);
+  --part-8-fg: #c693e0;
+
+  /* 그림자 색 */
+  --shadow-color: rgb(0 0 0 / 40%);
+
+  /* 옛 토큰 (새 표에 없음, 지울 후보): 투표 */
   --vote-1: var(--brand-30);
   --vote-2: var(--brand-50);
   --vote-3: var(--brand-70);
@@ -130,77 +201,132 @@
 
 /*
  * 3-1) shadcn 별명 — shadcn 부품이 쓰는 이름. 위 Semantic을 가리킨다.
- *      짝은 Figma 변수 description 기준, 짝이 없는 것은 U03 결정
+ *      짝은 docs/design.md의 "shadcn 별명" 칸 기준
  */
 :root {
-  --sidebar: var(--bg-base);
   --background: var(--bg-canvas);
-  --card: var(--bg-surface);
-  --popover: var(--bg-raised);
+  --card: var(--bg-canvas);
+  --sidebar: var(--bg-muted);
+  --popover: var(--bg-elevated);
+  --secondary: var(--bg-control);
   --accent: var(--bg-hover);
-  --foreground: var(--fg-primary);
-  --muted-foreground: var(--fg-tertiary);
-  --primary-foreground: var(--fg-on-brand);
+  --foreground: var(--text-primary);
+  --muted-foreground: var(--text-tertiary);
+  --primary-foreground: var(--text-on-brand);
   --border: var(--border-subtle);
-  --input: var(--border-default);
+  --input: var(--border-field);
   --ring: var(--border-focus);
-  --primary: var(--brand-bg);
-  --destructive: var(--danger-solid);
+  --primary: var(--bg-brand);
+  --destructive: var(--bg-danger);
 
-  /* Figma에 짝 없음 (U03 결정) */
-  --card-foreground: var(--fg-primary);
-  --popover-foreground: var(--fg-primary);
-  --secondary: var(--bg-surface);
-  --secondary-foreground: var(--fg-primary);
-  --muted: var(--bg-surface);
-  --accent-foreground: var(--fg-primary);
-  --sidebar-foreground: var(--fg-secondary);
-  --sidebar-primary: var(--brand-bg);
-  --sidebar-primary-foreground: var(--fg-on-brand);
+  /* design.md에 짝 없음: 뜻이 가장 가까운 토큰으로 연결 */
+  --card-foreground: var(--text-primary);
+  --popover-foreground: var(--text-primary);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-muted);
+  --accent-foreground: var(--text-primary);
+  --sidebar-foreground: var(--text-secondary);
+  --sidebar-primary: var(--bg-brand);
+  --sidebar-primary-foreground: var(--text-on-brand);
   --sidebar-accent: var(--bg-hover);
-  --sidebar-accent-foreground: var(--fg-primary);
+  --sidebar-accent-foreground: var(--text-primary);
   --sidebar-border: var(--border-subtle);
   --sidebar-ring: var(--border-focus);
 }
 
 /*
  * 4) Tailwind 클래스
- *    화면 코드용: Figma 이름 그대로 (bg/canvas → bg-bg-canvas, fg/primary → text-fg-primary)
+ *    화면 코드용: Figma 이름 그대로 (bg/canvas → bg-bg-canvas, text/primary → text-text-primary)
  *    shadcn 부품용: shadcn 이름 (bg-background 등). 화면 코드에서는 쓰지 않는다
  */
 @theme inline {
-  /* 색: Semantic 30개 — Figma 이름 */
-  --color-bg-base: var(--bg-base);
+  /* 색: Semantic 78개 — Figma 이름 */
   --color-bg-canvas: var(--bg-canvas);
-  --color-bg-surface: var(--bg-surface);
-  --color-bg-raised: var(--bg-raised);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-muted: var(--bg-muted);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-control: var(--bg-control);
+  --color-bg-control-hover: var(--bg-control-hover);
+  --color-bg-control-pressed: var(--bg-control-pressed);
+  --color-bg-emphasis: var(--bg-emphasis);
+  --color-bg-segment-selected: var(--bg-segment-selected);
   --color-bg-hover: var(--bg-hover);
   --color-bg-pressed: var(--bg-pressed);
-  --color-bg-disabled: var(--bg-disabled);
   --color-bg-selected: var(--bg-selected);
-  --color-bg-scrim: var(--bg-scrim);
+  --color-bg-disabled: var(--bg-disabled);
+  --color-bg-overlay: var(--bg-overlay);
 
-  --color-fg-primary: var(--fg-primary);
-  --color-fg-secondary: var(--fg-secondary);
-  --color-fg-tertiary: var(--fg-tertiary);
-  --color-fg-disabled: var(--fg-disabled);
-  --color-fg-on-brand: var(--fg-on-brand);
-  --color-fg-link: var(--fg-link);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-on-brand: var(--text-on-brand);
+  --color-text-brand: var(--text-brand);
+
+  --color-icon-primary: var(--icon-primary);
+  --color-icon-secondary: var(--icon-secondary);
+  --color-icon-disabled: var(--icon-disabled);
+  --color-icon-brand: var(--icon-brand);
+  --color-icon-danger: var(--icon-danger);
+  --color-icon-warning: var(--icon-warning);
 
   --color-border-subtle: var(--border-subtle);
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
+  --color-border-field: var(--border-field);
   --color-border-focus: var(--border-focus);
+  --color-border-danger: var(--border-danger);
 
-  --color-brand-bg: var(--brand-bg);
-  --color-brand-bg-hover: var(--brand-bg-hover);
-  --color-brand-bg-pressed: var(--brand-bg-pressed);
-  --color-brand-border: var(--brand-border);
+  --color-bg-brand: var(--bg-brand);
+  --color-bg-brand-hover: var(--bg-brand-hover);
+  --color-bg-brand-pressed: var(--bg-brand-pressed);
+  --color-border-brand: var(--border-brand);
+  --color-bg-brand-subtle: var(--bg-brand-subtle);
 
-  --color-danger-fg: var(--danger-fg);
-  --color-danger-bg: var(--danger-bg);
-  --color-danger-solid: var(--danger-solid);
+  --color-bg-warning-subtle: var(--bg-warning-subtle);
+  --color-text-warning: var(--text-warning);
+  --color-bg-info-subtle: var(--bg-info-subtle);
+  --color-text-info: var(--text-info);
+  --color-bg-success-subtle: var(--bg-success-subtle);
+  --color-text-success: var(--text-success);
+  --color-bg-danger-subtle: var(--bg-danger-subtle);
+  --color-text-danger: var(--text-danger);
+  --color-bg-danger: var(--bg-danger);
 
+  --color-part-1-bg: var(--part-1-bg);
+  --color-part-1-border: var(--part-1-border);
+  --color-part-1-border-subtle: var(--part-1-border-subtle);
+  --color-part-1-fg: var(--part-1-fg);
+  --color-part-2-bg: var(--part-2-bg);
+  --color-part-2-border: var(--part-2-border);
+  --color-part-2-border-subtle: var(--part-2-border-subtle);
+  --color-part-2-fg: var(--part-2-fg);
+  --color-part-3-bg: var(--part-3-bg);
+  --color-part-3-border: var(--part-3-border);
+  --color-part-3-border-subtle: var(--part-3-border-subtle);
+  --color-part-3-fg: var(--part-3-fg);
+  --color-part-4-bg: var(--part-4-bg);
+  --color-part-4-border: var(--part-4-border);
+  --color-part-4-border-subtle: var(--part-4-border-subtle);
+  --color-part-4-fg: var(--part-4-fg);
+  --color-part-5-bg: var(--part-5-bg);
+  --color-part-5-border: var(--part-5-border);
+  --color-part-5-border-subtle: var(--part-5-border-subtle);
+  --color-part-5-fg: var(--part-5-fg);
+  --color-part-6-bg: var(--part-6-bg);
+  --color-part-6-border: var(--part-6-border);
+  --color-part-6-border-subtle: var(--part-6-border-subtle);
+  --color-part-6-fg: var(--part-6-fg);
+  --color-part-7-bg: var(--part-7-bg);
+  --color-part-7-border: var(--part-7-border);
+  --color-part-7-border-subtle: var(--part-7-border-subtle);
+  --color-part-7-fg: var(--part-7-fg);
+  --color-part-8-bg: var(--part-8-bg);
+  --color-part-8-border: var(--part-8-border);
+  --color-part-8-border-subtle: var(--part-8-border-subtle);
+  --color-part-8-fg: var(--part-8-fg);
+
+  /* 옛 토큰 (지울 후보) */
   --color-vote-1: var(--vote-1);
   --color-vote-2: var(--vote-2);
   --color-vote-3: var(--vote-3);
@@ -238,30 +364,62 @@
   --font-sans: var(--font-pretendard), system-ui, sans-serif;
   --font-heading: var(--font-pretendard), system-ui, sans-serif;
 
-  /* 글자 스타일 5개 (크기 / 줄 간격 / 굵기) */
-  --text-title: var(--font-size-24);
-  --text-title--line-height: var(--font-line-height-32);
-  --text-title--font-weight: var(--font-weight-semibold);
-  --text-heading: var(--font-size-18);
-  --text-heading--line-height: var(--font-line-height-24);
-  --text-heading--font-weight: var(--font-weight-semibold);
-  --text-subtitle: var(--font-size-16);
-  --text-subtitle--line-height: var(--font-line-height-24);
-  --text-subtitle--font-weight: var(--font-weight-semibold);
-  --text-body: var(--font-size-16);
-  --text-body--line-height: var(--font-line-height-24);
-  --text-body--font-weight: var(--font-weight-regular);
-  --text-caption: var(--font-size-13);
-  --text-caption--line-height: var(--font-line-height-20);
-  --text-caption--font-weight: var(--font-weight-regular);
+  /* 글자 스타일 10개 (크기 / 줄 간격 / 굵기 / 자간). 추가·변경하면 src/lib/utils.ts 목록도 고친다 */
+  --text-title-xl: var(--font-size-24);
+  --text-title-xl--line-height: var(--font-line-height-32);
+  --text-title-xl--font-weight: var(--font-weight-semibold);
+  --text-title-xl--letter-spacing: -0.02em;
+  --text-title-lg: var(--font-size-20);
+  --text-title-lg--line-height: var(--font-line-height-28);
+  --text-title-lg--font-weight: var(--font-weight-semibold);
+  --text-title-lg--letter-spacing: -0.02em;
+  --text-title-md: var(--font-size-16);
+  --text-title-md--line-height: var(--font-line-height-24);
+  --text-title-md--font-weight: var(--font-weight-semibold);
+  --text-title-md--letter-spacing: -0.01em;
+  --text-title-sm: var(--font-size-14);
+  --text-title-sm--line-height: var(--font-line-height-20);
+  --text-title-sm--font-weight: var(--font-weight-semibold);
+  --text-title-sm--letter-spacing: -0.01em;
+  --text-body-lg: var(--font-size-16);
+  --text-body-lg--line-height: var(--font-line-height-26);
+  --text-body-lg--font-weight: var(--font-weight-regular);
+  --text-body-lg--letter-spacing: -0.01em;
+  --text-body-md: var(--font-size-14);
+  --text-body-md--line-height: var(--font-line-height-22);
+  --text-body-md--font-weight: var(--font-weight-regular);
+  --text-body-md--letter-spacing: -0.01em;
+  --text-label-lg: var(--font-size-16);
+  --text-label-lg--line-height: var(--font-line-height-24);
+  --text-label-lg--font-weight: var(--font-weight-medium);
+  --text-label-lg--letter-spacing: -0.01em;
+  --text-label-md: var(--font-size-14);
+  --text-label-md--line-height: var(--font-line-height-20);
+  --text-label-md--font-weight: var(--font-weight-medium);
+  --text-label-md--letter-spacing: -0.01em;
+  --text-label-sm: var(--font-size-12);
+  --text-label-sm--line-height: var(--font-line-height-16);
+  --text-label-sm--font-weight: var(--font-weight-medium);
+  --text-label-sm--letter-spacing: -0.01em;
+  --text-label-sm-strong: var(--font-size-12);
+  --text-label-sm-strong--line-height: var(--font-line-height-16);
+  --text-label-sm-strong--font-weight: var(--font-weight-semibold);
+  --text-label-sm-strong--letter-spacing: -0.01em;
 
   /* 모서리 */
-  --radius-4: 4px;
-  --radius-8: 8px;
-  --radius-12: 12px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 999px;
+  /* 옛 토큰 (지울 후보) */
   --radius-16: 16px;
   --radius-24: 24px;
-  --radius-full: 999px;
+
+  /* 그림자: 본문 위에 뜨는 것에만 (메뉴·패널 / 모달 / 끌고 있는 블록) */
+  --shadow-floating: 0 4px 16px var(--shadow-color);
+  --shadow-modal: 0 8px 32px var(--shadow-color);
+  --shadow-drag: 0 2px 6px var(--shadow-color), 0 16px 40px -4px var(--shadow-color);
 }
 
 @layer base {
@@ -269,7 +427,7 @@
     @apply border-border-subtle outline-border-focus;
   }
   body {
-    @apply bg-bg-canvas text-fg-primary text-body;
+    @apply bg-bg-canvas text-text-primary text-body-lg;
   }
   html {
     @apply font-sans;

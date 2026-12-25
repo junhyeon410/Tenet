@@ -20,7 +20,7 @@ function readValue(cssVar: string) {
       .join("")
       .toUpperCase();
   const alpha = parts[3];
-  return alpha !== undefined && alpha < 1 ? `${hex} ${Math.round(alpha * 100)}%` : hex;
+  return alpha !== undefined && alpha < 1 ? `${hex} ${Math.round(alpha * 1000) / 10}%` : hex;
 }
 
 export function ColorSwatch({
@@ -39,18 +39,18 @@ export function ColorSwatch({
   }, [cssVar]);
 
   return (
-    <li className="flex items-center gap-3 rounded-8 border border-border-subtle bg-bg-surface p-3">
+    <li className="flex items-center gap-3 rounded-lg border border-border-subtle bg-bg-canvas p-3">
       <div
         aria-hidden="true"
-        className="size-11 shrink-0 rounded-4 border border-border-subtle"
+        className="size-11 shrink-0 rounded-sm border border-border-subtle"
         style={{ backgroundColor: `var(${cssVar})` }}
       />
       <div className="min-w-0">
-        <p className="text-subtitle text-fg-primary">{figma}</p>
-        <p className="text-caption text-fg-tertiary">
+        <p className="text-title-sm text-text-primary">{figma}</p>
+        <p className="text-label-sm text-text-tertiary">
           {cssVar} · {twClass}
         </p>
-        <p ref={valueRef} className="text-caption text-fg-secondary">
+        <p ref={valueRef} className="text-label-sm text-text-secondary">
           값 읽는 중…
         </p>
       </div>

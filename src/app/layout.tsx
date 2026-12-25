@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-// Pretendard 가변 글꼴 (npm pretendard, OFL-1.1). 굵기는 400·600만 쓴다
+// Pretendard 가변 글꼴 (npm pretendard, OFL-1.1). 굵기는 400·500·600만 쓴다
 const pretendard = localFont({
   src: "../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2",
   variable: "--font-pretendard",
