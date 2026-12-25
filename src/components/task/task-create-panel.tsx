@@ -52,14 +52,14 @@ export function TaskCreatePanel({
         </>
       }
     >
-      <form id={`${id}-form`} onSubmit={submit} className="flex flex-col gap-5">
+      <form id={`${id}-form`} onSubmit={submit} className="flex flex-col gap-6">
         <FormControl label="제목" htmlFor={`${id}-title`}>
           <TextInput
             id={`${id}-title`}
             autoFocus
             required
             autoComplete="off"
-            placeholder="무엇을 하나요"
+            placeholder="업무 제목"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
@@ -67,16 +67,16 @@ export function TaskCreatePanel({
         <FormControl label="담당자" htmlFor={`${id}-member`}>
           <MemberSelect id={`${id}-member`} label="담당자" parts={parts} value={memberId} onChange={setMemberId} />
         </FormControl>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <div className="flex gap-3">
-            <FormControl label="시작" htmlFor={`${id}-start`}>
+            <FormControl label="시작일" htmlFor={`${id}-start`}>
               <DateField id={`${id}-start`} value={period.start} onChange={(start) => change({ start })} />
             </FormControl>
-            <FormControl label="마감" htmlFor={`${id}-end`}>
+            <FormControl label="마감일" htmlFor={`${id}-end`}>
               <DateField id={`${id}-end`} value={period.end} onChange={(end) => change({ end })} />
             </FormControl>
           </div>
-          {!isPeriodChanged && <p className="text-label-sm text-text-tertiary">오늘부터 3일로 채웠어요</p>}
+          {!isPeriodChanged && <p className="text-label-sm text-text-tertiary">오늘부터 3일</p>}
         </div>
         <FormControl label="메모 (선택)" htmlFor={`${id}-memo`}>
           <Textarea

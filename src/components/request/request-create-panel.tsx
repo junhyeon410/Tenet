@@ -1,0 +1,144 @@
+import { useId, useState, type FormEvent } from "react"
+import { MemberSelect } from "@/components/member-select"
+import { PartChipSelect } from "@/components/request/part-chip-select"
+import { SidePanel } from "@/components/side-panel"
+import { Banner } from "@/components/ui/banner"
+import { Button } from "@/components/ui/button"
+import { DateField } from "@/components/ui/date-input"
+import { FormControl, Textarea, TextInput } from "@/components/ui/field"
+import { formatWithWeekday } from "@/lib/date"
+import { defaultRequestDue, type Member, type Part, type SentRequest, type TimelineItem } from "@/lib/timeline"
+
+export type NewRequest = Omit<SentRequest, "id" | "status">
+
+/** P-03 요청 만들기. 업무 상세의 [요청하기]로 열고, 보내거나 취소하면 그 업무로 돌아간다 */
+export function RequestCreatePanel({
+  task,
+  member,
+  part: ownPart,
+  parts,
+  today,
+  onSend,
+  onCancel,
+  onClose,
+}: {
+  task: TimelineItem
+  member: Member
+  part: Part
+  parts: Part[]
+  today: string
+  /** 보내지 못하면 reject한다. 그동안 쓴 내용은 그대로 둔다 */
+  onSend: (request: NewRequest) => Promise<void>
+  onCancel: () => void
+  onClose: () => void
+}) {
+  const id = useId()
+  const suggested = defaultRequestDue(task, today)
+  const [partId, setPartId] = useState("")
+  const [memberId, setMemberId] = useState("")
+  const [title, setTitle] = useState("")
+  const [due, setDue] = useState(suggested.due)
+  const [memo, setMemo] = useState("")
+  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle")
+
+  const part = parts.find((candidate) => candidate.id === partId)
+  const assignee = part?.members.find((candidate) => candidate.id === memberId)
+  const canSend = part !== undefined && title.trim() !== "" && status !== "sending"
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!part || !canSend) return
+    setStatus("sending")
+    try {
+      await onSend({
+        title: title.trim(),
+        to: assignee ? `${assignee.name} (${part.name})` : `${part.name} 파트`,
+        due,
+        memo: memo.trim(),
+      })
+    } catch {
+      setStatus("failed")
+    }
+  }
+
+  return (
+    <SidePanel
+      title="새 요청"
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onCancel}>취소</Button>
+          <Button type="submit" form={`${id}-form`} variant="primary" disabled={!canSend}>
+            {status === "failed" ? "다시 시도" : "요청 보내기"}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-1 border-b pb-5">
+        <h3 className="text-title-lg">{task.title}</h3>
+        <p className="text-label-sm text-text-tertiary">
+          {formatWithWeekday(task.start)} ~ {formatWithWeekday(task.end)} · {member.name}
+        </p>
+      </div>
+
+      <form id={`${id}-form`} onSubmit={submit} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <span id={`${id}-part`} className="text-label-md text-text-secondary">
+            받는 파트
+          </span>
+          <PartChipSelect
+            labelledBy={`${id}-part`}
+            parts={parts.filter((candidate) => candidate.id !== ownPart.id)}
+            value={partId}
+            onChange={(next) => {
+              setPartId(next)
+              setMemberId("")
+            }}
+          />
+          {part && (
+            <MemberSelect
+              label="담당자 (선택)"
+              parts={[part]}
+              value={memberId}
+              onChange={setMemberId}
+              placeholder="담당자 (선택) · 비우면 파트에서 지정"
+              emptyOption="파트에서 지정"
+            />
+          )}
+        </div>
+        <FormControl label="요청 내용" htmlFor={`${id}-title`}>
+          <TextInput
+            id={`${id}-title`}
+            required
+            autoComplete="off"
+            placeholder="필요한 것을 한 줄로 입력"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </FormControl>
+        <FormControl label="마감일" htmlFor={`${id}-due`}>
+          <DateField id={`${id}-due`} value={due} min={today} onChange={setDue} />
+          {due === suggested.due && <p className="text-label-sm text-text-tertiary">{suggested.reason}</p>}
+        </FormControl>
+        <FormControl label="메모 (선택)" htmlFor={`${id}-memo`}>
+          <Textarea
+            id={`${id}-memo`}
+            placeholder="필요한 이유, 참고할 내용"
+            value={memo}
+            onChange={(event) => setMemo(event.target.value)}
+          />
+        </FormControl>
+      </form>
+
+      {status === "failed" ? (
+        <Banner title="요청을 보내지 못했어요" description="쓴 내용은 그대로 있어요." />
+      ) : (
+        part && (
+          <p className="text-label-sm text-text-tertiary">
+            {assignee ? `${assignee.name} 님이` : `${part.name} 파트가`} 수락하면 타임라인에 표시돼요
+          </p>
+        )
+      )}
+    </SidePanel>
+  )
+}

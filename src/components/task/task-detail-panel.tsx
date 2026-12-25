@@ -9,7 +9,6 @@ import { ActionMenu } from "@/components/ui/action-menu"
 import { Button } from "@/components/ui/button"
 import { DateInput } from "@/components/ui/date-input"
 import { IconButton } from "@/components/ui/icon-button"
-import { NOT_READY } from "@/lib/not-ready"
 import { changePeriod, describePeriod, type Part, type TimelineItem } from "@/lib/timeline"
 
 /** P-01 업무 / detail */
@@ -21,6 +20,8 @@ export function TaskDetailPanel({
   onChange,
   onAssign,
   onDelete,
+  onRequest,
+  isRequestFocused,
   onClose,
 }: {
   item: TimelineItem
@@ -30,6 +31,9 @@ export function TaskDetailPanel({
   onChange: (patch: Partial<TimelineItem>) => void
   onAssign: (memberId: string) => void
   onDelete: () => void
+  onRequest: () => void
+  /** 요청 만들기에서 돌아왔을 때 [요청하기]에 포커스를 둔다 */
+  isRequestFocused?: boolean
   onClose: () => void
 }) {
   const requests = item.sentRequests ?? []
@@ -80,7 +84,7 @@ export function TaskDetailPanel({
         </PropertyRow>
       </div>
 
-      <section aria-label="이 업무에서 보낸 요청" className="flex flex-col items-start gap-3 border-t pt-5">
+      <section aria-label="이 업무에서 보낸 요청" className="flex flex-col items-start gap-3 border-t pt-6">
         <h3 className="flex items-center gap-2 text-title-sm">
           이 업무에서 보낸 요청
           {requests.length > 0 && <span className="text-label-md text-text-tertiary">{requests.length}</span>}
@@ -90,7 +94,7 @@ export function TaskDetailPanel({
         ) : (
           <p className="text-body-md text-text-tertiary">다른 파트에게 받아야 할 것이 있으면 요청을 보내세요.</p>
         )}
-        <Button variant={status === "done" ? "secondary" : "primary"} {...NOT_READY}>
+        <Button variant={status === "done" ? "secondary" : "primary"} onClick={onRequest} autoFocus={isRequestFocused}>
           <Icon name="plus" />
           요청하기
         </Button>

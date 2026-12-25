@@ -10,6 +10,7 @@ export type SentRequest = {
   title: string
   to: string
   due: string
+  memo?: string
   status: "requested" | "adjusting" | "accepted" | "delivered"
 }
 
@@ -114,6 +115,13 @@ export function changePeriod(
     start: change.start,
     end: change.start > end ? addDays(change.start, diffDays(start, end)) : end,
   }
+}
+
+/** 요청 마감일의 처음 값. 업무를 시작하기 하루 전이고, 그날이 지났으면 오늘이다 */
+export function defaultRequestDue({ start }: TimelineItem, today: string) {
+  const dayBefore = addDays(start, -1)
+  if (dayBefore < today) return { due: today, reason: "오늘" }
+  return { due: dayBefore, reason: `${dayBefore === today ? "오늘 · " : ""}업무 시작 하루 전` }
 }
 
 /** "3일 · 내일 시작"처럼 기간 아래에 붙는 설명 */

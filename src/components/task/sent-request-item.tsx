@@ -17,7 +17,7 @@ export function SentRequestItem({ request }: { request: SentRequest }) {
     <button
       type="button"
       {...NOT_READY}
-      className="flex min-h-16 w-full cursor-not-allowed items-center gap-3 rounded-md border border-border-default bg-bg-control p-3 text-left focus-visible:outline-2 focus-visible:outline-border-focus"
+      className="flex min-h-16 w-full cursor-not-allowed items-center gap-3 rounded-md border border-border-default bg-bg-control px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-border-focus"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-label-md text-text-primary">{request.title}</span>

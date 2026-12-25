@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils"
 export const memberLabel = (member: Member, part: Part) =>
   `${member.name}${member.isMe ? " (나)" : ""} · ${part.name}`
 
+const itemClassName =
+  "flex h-8 cursor-default items-center gap-2 rounded-md px-2 text-label-md text-text-primary outline-none select-none data-highlighted:bg-bg-hover data-selected:bg-bg-selected"
+
 /** 담당자 고르기. field는 폼의 입력칸(Figma "Select"), row는 상세 패널의 한 줄 */
 export function MemberSelect({
   id,
@@ -16,6 +19,8 @@ export function MemberSelect({
   value,
   onChange,
   variant = "field",
+  placeholder,
+  emptyOption,
 }: {
   id?: string
   label?: string
@@ -23,6 +28,10 @@ export function MemberSelect({
   value: string
   onChange: (memberId: string) => void
   variant?: "field" | "row"
+  /** 아무도 고르지 않았을 때 칸에 보이는 글 */
+  placeholder?: string
+  /** 있으면 고르지 않는 선택지를 맨 위에 둔다. 값은 "" */
+  emptyOption?: string
 }) {
   const options = parts.flatMap((part) =>
     part.members.map((member) => ({ id: member.id, name: member.name, label: memberLabel(member, part) }))
@@ -30,10 +39,10 @@ export function MemberSelect({
   const selected = options.find((option) => option.id === value)
 
   return (
-    <Select.Root value={value} onValueChange={(next) => next && onChange(next)} modal={false}>
+    <Select.Root value={value} onValueChange={(next) => next !== null && onChange(next)} modal={false}>
       <Select.Trigger
         id={id}
-        aria-label={label && `${label}, ${selected?.label}`}
+        aria-label={label && `${label}, ${selected?.label ?? emptyOption}`}
         className={cn(
           fieldFocusClassName,
           "flex items-center text-body-md",
@@ -43,17 +52,24 @@ export function MemberSelect({
         )}
       >
         {variant === "row" && selected && <MemberAvatar name={selected.name} />}
-        <span className="flex-1 truncate text-left">{selected?.label}</span>
+        <span className={cn("flex-1 truncate text-left", !selected && "text-text-tertiary")}>
+          {selected?.label ?? placeholder}
+        </span>
         {variant === "field" && <Icon name="chevron-down" className="text-icon-secondary" />}
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner alignItemWithTrigger={false} align="start" sideOffset={4} className="z-20">
           <Select.Popup className="max-h-(--available-height) w-60 overflow-y-auto rounded-lg border border-border-subtle bg-bg-elevated p-1 shadow-floating outline-none">
+            {emptyOption && (
+              <Select.Item value="" className={itemClassName}>
+                <Select.ItemText className="truncate">{emptyOption}</Select.ItemText>
+              </Select.Item>
+            )}
             {options.map((option) => (
               <Select.Item
                 key={option.id}
                 value={option.id}
-                className="flex h-8 cursor-default items-center gap-2 rounded-md px-2 text-label-md text-text-primary outline-none select-none data-highlighted:bg-bg-hover data-selected:bg-bg-selected"
+                className={itemClassName}
               >
                 <MemberAvatar name={option.name} />
                 <Select.ItemText className="truncate">{option.label}</Select.ItemText>

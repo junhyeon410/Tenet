@@ -10,7 +10,7 @@ export const fieldFocusClassName = "focus-visible:outline-2 focus-visible:outlin
 // Figma "FormControl". 이름을 누르면 안의 입력칸으로 간다
 export function FormControl({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-2">
       <label id={`${htmlFor}-label`} htmlFor={htmlFor} className="text-label-md text-text-secondary">
         {label}
       </label>

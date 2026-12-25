@@ -4,14 +4,16 @@ import { useRef, useState } from "react"
 import { Icon } from "@/components/icon"
 import { CounterLabel } from "@/components/counter-label"
 import { PartCard } from "@/components/timeline/part-card"
+import { RequestCreatePanel, type NewRequest } from "@/components/request/request-create-panel"
 import { TaskCreatePanel, type NewTask } from "@/components/task/task-create-panel"
 import { TaskDetailPanel } from "@/components/task/task-detail-panel"
 import { TimelineSprintBar } from "@/components/timeline/timeline-sprint-bar"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
 import { addDays, formatMonth, startOfWeek } from "@/lib/date"
+import { mockSendRequest } from "@/lib/mock/send-request"
 import { NOT_READY } from "@/lib/not-ready"
-import { addItem, findItem, removeItem, updateItem, type Part, type Sprint } from "@/lib/timeline"
+import { addItem, findItem, removeItem, updateItem, type Part, type Sprint, type TimelineItem } from "@/lib/timeline"
 
 /** S-10 타임라인 / default */
 export function TimelineView({
@@ -33,6 +35,8 @@ export function TimelineView({
   const [parts, setParts] = useState(initialParts)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
+  // 업무에서 [요청하기]를 누르면 requesting, 보내거나 취소하고 그 업무로 돌아오면 returned
+  const [requestStep, setRequestStep] = useState<"none" | "requesting" | "returned">("none")
   const opener = useRef<HTMLElement | null>(null)
 
   // 요청 상세 화면은 아직 없어서 업무를 골랐을 때만 패널을 연다
@@ -45,12 +49,14 @@ export function TimelineView({
     opener.current = document.activeElement as HTMLElement | null
   }
   const closePanel = () => {
+    setRequestStep("none")
     setIsCreating(false)
     setSelectedId(null)
     if (isPanelOpen) opener.current?.focus()
   }
   const selectItem = (id: string) => {
     rememberOpener()
+    setRequestStep("none")
     setIsCreating(false)
     setSelectedId((prev) => (prev === id ? null : id))
   }
@@ -60,6 +66,14 @@ export function TimelineView({
     setIsCreating(false)
     setSelectedId(id)
   }
+  const sendRequest = async (task: TimelineItem, request: NewRequest) => {
+    await mockSendRequest()
+    const sent = { id: crypto.randomUUID(), status: "requested" as const, ...request }
+    setParts((prev) => updateItem(prev, task.id, { sentRequests: [sent, ...(task.sentRequests ?? [])] }))
+    setRequestStep("returned")
+  }
+  // Esc는 한 단계씩 돌아간다
+  const goBack = () => (openTask && requestStep === "requesting" ? setRequestStep("returned") : closePanel())
   const me = parts.flatMap((part) => part.members).find((member) => member.isMe)
 
   // 위쪽 ‹ ›와 [오늘]은 모든 파트를 다시 같은 주로 맞춘다
@@ -78,7 +92,7 @@ export function TimelineView({
   return (
     <div
       className="flex min-h-0 flex-1"
-      onKeyDown={(event) => event.key === "Escape" && !event.defaultPrevented && closePanel()}
+      onKeyDown={(event) => event.key === "Escape" && !event.defaultPrevented && goBack()}
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between px-6">
@@ -88,6 +102,7 @@ export function TimelineView({
               variant="primary"
               onClick={() => {
                 rememberOpener()
+                setRequestStep("none")
                 setSelectedId(null)
                 setIsCreating(true)
               }}
@@ -187,7 +202,20 @@ export function TimelineView({
           onClose={closePanel}
         />
       )}
-      {openTask && (
+      {openTask && requestStep === "requesting" && (
+        <RequestCreatePanel
+          key={openTask.item.id}
+          task={openTask.item}
+          member={openTask.member}
+          part={openTask.part}
+          parts={parts}
+          today={today}
+          onSend={(request) => sendRequest(openTask.item, request)}
+          onCancel={goBack}
+          onClose={closePanel}
+        />
+      )}
+      {openTask && requestStep !== "requesting" && (
         <TaskDetailPanel
           key={openTask.item.id}
           item={openTask.item}
@@ -202,6 +230,8 @@ export function TimelineView({
             setParts((prev) => removeItem(prev, openTask.item.id))
             closePanel()
           }}
+          onRequest={() => setRequestStep("requesting")}
+          isRequestFocused={requestStep === "returned"}
           onClose={closePanel}
         />
       )}

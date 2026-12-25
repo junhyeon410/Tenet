@@ -4,10 +4,10 @@ import { fieldClassName } from "@/components/ui/field"
 import { formatWithWeekday } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
-type DateInputProps = { id?: string; label?: string; value: string; onChange: (value: string) => void }
+type DateInputProps = { id?: string; label?: string; value: string; min?: string; onChange: (value: string) => void }
 
 // 보이는 글자는 우리 모양으로 그리고, 그 위에 투명한 브라우저 날짜 입력을 덮는다. 누르면 브라우저 달력이 열린다
-export function DateInput({ id, label, value, onChange, className, children }: DateInputProps & { className?: string; children?: ReactNode }) {
+export function DateInput({ id, label, value, min, onChange, className, children }: DateInputProps & { className?: string; children?: ReactNode }) {
   return (
     <span
       className={cn(
@@ -23,7 +23,8 @@ export function DateInput({ id, label, value, onChange, className, children }: D
         type="date"
         aria-label={label}
         value={value}
-        onChange={(event) => event.target.value && onChange(event.target.value)}
+        min={min}
+        onChange={({ target }) => target.value && (!min || target.value >= min) && onChange(target.value)}
         onClick={(event) => event.currentTarget.showPicker()}
         className="absolute inset-0 size-full cursor-pointer opacity-0"
       />

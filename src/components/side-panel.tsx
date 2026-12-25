@@ -26,7 +26,7 @@ export function SidePanel({
         {actions}
         <IconButton icon="close" label="닫기" onClick={onClose} />
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto border-t px-6 pt-4 pb-6">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto border-t px-6 pt-5 pb-6">{children}</div>
       {footer && <footer className="flex shrink-0 justify-end gap-2 border-t px-6 py-3">{footer}</footer>}
     </aside>
   )
