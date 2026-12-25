@@ -91,7 +91,7 @@ export function PartCard({
           return (
             <div key={member.id} role="group" aria-label={member.name} className="relative flex min-h-11 before:absolute before:inset-x-0 before:top-0 before:border-t before:border-border-subtle">
               <div className="flex h-11 w-42 shrink-0 items-center pl-3">
-                <TimelineMember name={member.name} photo={member.photo} isMe={member.isMe} />
+                <TimelineMember name={member.name} isMe={member.isMe} />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1 py-2">
                 {lanes.map((lane, index) => (

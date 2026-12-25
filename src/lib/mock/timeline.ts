@@ -1,13 +1,13 @@
 import type { Part, Sprint } from "@/lib/timeline"
 
 // ⚠️ 전부 예시 데이터(mock). DB를 연결하면 이 파일을 지운다.
-// 이름과 업무는 Figma 타임라인 시안과 같고, 사진은 직접 그린 그림이다.
+// 이름과 업무는 Figma 타임라인 시안과 같다. 아바타는 사진 없이 이름 첫 글자로 통일했다(12/26 준현).
 
 /** 시안과 똑같이 보이도록 오늘을 12월 9일로 고정했다. DB를 연결할 때 실제 날짜로 바꾼다 */
 export const MOCK_TODAY = "2026-12-09"
 
 export const mockTeam = { name: "SOPT 앱잼 · 팀 Tenet", initial: "S" }
-export const mockMe = { name: "준현", role: "디자인 · 파트장", photo: "/mock/avatar-1.svg" }
+export const mockMe = { name: "준현", role: "디자인 · 파트장" }
 export const mockSprint: Sprint = { name: "1차 스프린트", start: "2026-12-07", end: "2026-12-18" }
 
 export const mockParts: Part[] = [
@@ -20,7 +20,6 @@ export const mockParts: Part[] = [
         id: "junhyun",
         name: "준현",
         isMe: true,
-        photo: "/mock/avatar-1.svg",
         items: [
           { id: "t1", type: "task", title: "홈 화면 시안 2차", start: "2026-12-07", end: "2026-12-09" },
           { id: "t2", type: "task", title: "프로필 화면 디자인", start: "2026-12-10", end: "2026-12-12" },
@@ -30,7 +29,6 @@ export const mockParts: Part[] = [
       {
         id: "haeun",
         name: "하은",
-        photo: "/mock/avatar-2.svg",
         items: [
           { id: "t4", type: "task", title: "컴포넌트 정리", start: "2026-12-07", end: "2026-12-07", isDone: true },
           { id: "t5", type: "task", title: "온보딩 화면 디자인", start: "2026-12-08", end: "2026-12-11" },
@@ -56,7 +54,6 @@ export const mockParts: Part[] = [
       {
         id: "seoyeon",
         name: "서연",
-        photo: "/mock/avatar-3.svg",
         items: [
           { id: "t8", type: "task", title: "알림 정책 정리", start: "2026-12-07", end: "2026-12-08", isDone: true },
           { id: "r3", type: "request", title: "로그인 에러 문구", start: "2026-12-07", end: "2026-12-08", isDone: true },
@@ -84,7 +81,6 @@ export const mockParts: Part[] = [
       {
         id: "doyun",
         name: "도윤",
-        photo: "/mock/avatar-4.svg",
         items: [
           { id: "t14", type: "task", title: "홈 화면 레이아웃", start: "2026-12-09", end: "2026-12-12" },
           { id: "t15", type: "task", title: "온보딩 화면 구현", start: "2026-12-14", end: "2026-12-17" },

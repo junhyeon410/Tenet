@@ -13,7 +13,7 @@ export function AppShell({
   children,
 }: {
   team: { name: string; initial: string }
-  me: { name: string; role: string; photo?: string }
+  me: { name: string; role: string }
   current: "timeline"
   children: ReactNode
 }) {
@@ -54,7 +54,7 @@ export function AppShell({
           </div>
         </nav>
         <div className="mt-auto flex items-center gap-3 pr-3 pb-5 pl-4">
-          <MemberAvatar name={me.name} photo={me.photo} size={32} />
+          <MemberAvatar name={me.name} size={32} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-label-md">{me.name}</p>
             <p className="truncate text-label-sm text-text-tertiary">{me.role}</p>

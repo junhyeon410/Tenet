@@ -12,7 +12,7 @@ export type TimelineItem = {
   isDone?: boolean
 }
 
-export type Member = { id: string; name: string; photo?: string; isMe?: boolean; items: TimelineItem[] }
+export type Member = { id: string; name: string; isMe?: boolean; items: TimelineItem[] }
 export type Part = { id: string; name: string; color: PartColor; members: Member[] }
 export type Sprint = { name: string; start: string; end: string }
 
