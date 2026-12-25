@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import type { Placement } from "@/lib/timeline"
+import type { Placement, TaskStatus } from "@/lib/timeline"
 import { cn } from "@/lib/utils"
 
 // 블록과 날짜 선 사이 3px (Figma). 다른 주로 이어지는 쪽은 카드 끝까지 붙인다
@@ -16,7 +16,7 @@ export type BlockProps = {
   title: string
   /** 화면을 읽어 주는 프로그램용 설명 (종류, 담당자, 기간, 상태) */
   description: string
-  isDone?: boolean
+  status?: TaskStatus
   isSelected?: boolean
   placement: Placement
   onSelect: () => void
@@ -26,7 +26,7 @@ export type BlockProps = {
 export function BlockFrame({
   title,
   description,
-  isDone,
+  status,
   isSelected,
   placement,
   onSelect,
@@ -50,7 +50,7 @@ export function BlockFrame({
       )}
     >
       <span className={cn("h-full w-[3px] shrink-0", placement.startsBefore && "invisible", barClassName)} />
-      {isDone && <span className="absolute inset-0 bg-bg-canvas opacity-50" />}
+      {status === "done" && <span className="absolute inset-0 bg-bg-canvas opacity-50" />}
       {children}
     </button>
   )

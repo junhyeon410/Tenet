@@ -140,11 +140,12 @@ function Block({
       item.type === "request" ? "받은 요청" : "업무",
       owner,
       `${formatLong(item.start)}부터 ${formatLong(item.end)}까지`,
+      item.status === "inProgress" && "진행 중",
       item.status === "done" && "완료",
     ]
       .filter(Boolean)
       .join(", "),
-    isDone: item.status === "done",
+    status: item.status,
     isSelected,
     placement: item,
     onSelect,

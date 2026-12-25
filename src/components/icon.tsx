@@ -15,6 +15,13 @@ const paths = {
   trash: (
     <path d="M2.667 4.333h10.666M6.333 4.333v-1a1 1 0 0 1 1-1h1.333a1 1 0 0 1 1 1v1M4 4.333l.533 8.067a1.333 1.333 0 0 0 1.334 1.267h4.266a1.333 1.333 0 0 0 1.334-1.267L12 4.333" />
   ),
+  // 12px 칸 아이콘(StatusIcon)을 16px 칸으로 옮긴 것
+  "in-progress": (
+    <>
+      <circle cx={8} cy={8} r={4.333} strokeWidth={2} />
+      <path d="M8 2.667a5.333 5.333 0 0 1 0 10.666z" fill="currentColor" stroke="none" />
+    </>
+  ),
   plus: <path d="M8 3.333v9.334M3.333 8h9.334" strokeWidth={1.25} />,
   calendar: (
     <>

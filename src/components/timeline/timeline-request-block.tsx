@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils"
 
 // Figma "TimelineRequestBlock". 받은 요청은 테두리와 [요청] 칩으로 업무와 구분한다
 export function TimelineRequestBlock(props: BlockProps) {
-  const { title, isDone, isSelected } = props
+  const { title, status, isSelected } = props
+  const isDone = status === "done"
   return (
     <BlockFrame {...props} barClassName="bg-border-field" className="bg-bg-elevated">
       <span

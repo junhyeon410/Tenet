@@ -41,7 +41,7 @@ export const mockParts: Part[] = [
         name: "하은",
         items: [
           { id: "t4", type: "task", title: "컴포넌트 정리", start: "2026-12-07", end: "2026-12-07", status: "done" },
-          { id: "t5", type: "task", title: "온보딩 화면 디자인", start: "2026-12-08", end: "2026-12-11" },
+          { id: "t5", type: "task", title: "온보딩 화면 디자인", start: "2026-12-08", end: "2026-12-11", status: "inProgress" },
           { id: "r1", type: "request", title: "알림 권한 화면 시안", start: "2026-12-09", end: "2026-12-12" },
         ],
       },
@@ -56,7 +56,7 @@ export const mockParts: Part[] = [
         id: "minji",
         name: "민지",
         items: [
-          { id: "t6", type: "task", title: "결제 정책 확정", start: "2026-12-07", end: "2026-12-09" },
+          { id: "t6", type: "task", title: "결제 정책 확정", start: "2026-12-07", end: "2026-12-09", status: "inProgress" },
           { id: "t7", type: "task", title: "온보딩 기획서 v2", start: "2026-12-10", end: "2026-12-12" },
           { id: "r2", type: "request", title: "온보딩 문구 확정", start: "2026-12-07", end: "2026-12-09" },
         ],
@@ -82,7 +82,7 @@ export const mockParts: Part[] = [
         name: "지훈",
         items: [
           { id: "t10", type: "task", title: "로그인 구현", start: "2026-12-07", end: "2026-12-07", status: "done" },
-          { id: "t11", type: "task", title: "푸시 알림 연동", start: "2026-12-08", end: "2026-12-09" },
+          { id: "t11", type: "task", title: "푸시 알림 연동", start: "2026-12-08", end: "2026-12-09", status: "inProgress" },
           { id: "a1", type: "absence", title: "시험", start: "2026-12-10", end: "2026-12-11" },
           { id: "t12", type: "task", title: "푸시 알림 테스트", start: "2026-12-14", end: "2026-12-15" },
           { id: "t13", type: "task", title: "프로필 화면 구현", start: "2026-12-16", end: "2026-12-18" },
