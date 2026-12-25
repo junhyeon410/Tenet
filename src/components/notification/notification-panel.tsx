@@ -37,31 +37,14 @@ export function NotificationPanel({
   onClose: () => void
 }) {
   const listRef = useRef<HTMLDivElement>(null)
-  const hasUnread = status === "ready" && notifications.some((notification) => !notification.isRead)
+  const hasUnread = notifications.some((notification) => !notification.isRead)
 
   useEffect(() => {
     if (focusedId) document.getElementById(itemId(focusedId))?.focus()
   }, [focusedId])
 
   return (
-    <SidePanel
-      title="알림"
-      onClose={onClose}
-      actions={
-        hasUnread && (
-          <Button
-            variant="invisible"
-            onClick={() => {
-              onReadAll()
-              // 누르면 버튼이 사라지므로 포커스를 목록으로 옮긴다
-              listRef.current?.focus()
-            }}
-          >
-            모두 읽음
-          </Button>
-        )
-      }
-    >
+    <SidePanel title="알림" onClose={onClose}>
       {renderBody()}
     </SidePanel>
   )
@@ -102,9 +85,25 @@ export function NotificationPanel({
       )
     return (
       <div ref={listRef} tabIndex={-1} className="-mx-3 flex flex-col gap-4 outline-none">
-        {groupByDay(notifications, today).map(({ date, title, items }) => (
+        {groupByDay(notifications, today).map(({ date, title, items }, index) => (
           <section key={date} className="flex flex-col gap-1">
-            <h3 className="px-3 text-label-sm text-text-tertiary">{title}</h3>
+            <div className="flex h-4 items-center justify-between pr-1 pl-3">
+              <h3 className="text-label-sm text-text-tertiary">{title}</h3>
+              {index === 0 && hasUnread && (
+                <Button
+                  variant="invisible"
+                  size="small"
+                  className="text-text-secondary"
+                  onClick={() => {
+                    onReadAll()
+                    // 누르면 버튼이 사라지므로 포커스를 목록으로 옮긴다
+                    listRef.current?.focus()
+                  }}
+                >
+                  모두 읽음
+                </Button>
+              )}
+            </div>
             <ul>
               {items.map((item) => {
                 const actor = item.actorId && (findMember(parts, item.actorId)?.member.name ?? "나간 팀원")
