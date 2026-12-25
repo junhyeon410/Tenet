@@ -6,6 +6,7 @@ import { CounterLabel } from "@/components/counter-label"
 import { RequestBoard } from "@/components/board/request-board"
 import { FilterSelect } from "@/components/filter-select"
 import { NotificationPanel, type NotificationStatus } from "@/components/notification/notification-panel"
+import { PushConsentDialog } from "@/components/notification/push-consent-dialog"
 import { PartCard } from "@/components/timeline/part-card"
 import { RequestCreatePanel, type NewRequest } from "@/components/request/request-create-panel"
 import { RequestDetailPanel, type DialogName } from "@/components/request/request-detail-panel"
@@ -19,6 +20,7 @@ import { addDays, formatMonth, startOfWeek } from "@/lib/date"
 import { mockSendRequest } from "@/lib/mock/send-request"
 import { NOT_READY } from "@/lib/not-ready"
 import type { AppNotification } from "@/lib/notification"
+import { usePushConsent, type PushConsent } from "@/lib/push-consent"
 import {
   addRequestBlocks,
   boardMoves,
@@ -46,6 +48,7 @@ export function TimelineView({
   requests: initialRequests,
   notifications: initialNotifications,
   openNotifications = null,
+  pushExample = null,
   openRequestId = null,
   initialView = "timeline",
   sprint,
@@ -57,6 +60,8 @@ export function TimelineView({
   notifications: AppNotification[]
   /** 처음부터 알림을 이 상태로 열어 둔다 */
   openNotifications?: NotificationStatus | null
+  /** 알림 동의를 이 상태로 보여 준다 */
+  pushExample?: PushConsent | null
   /** 처음부터 열어 둘 요청 */
   openRequestId?: string | null
   initialView?: ViewName
@@ -89,6 +94,7 @@ export function TimelineView({
   const [backTo, setBackTo] = useState<{ from: "task" | "notifications"; id: string } | null>(null)
   // 업무 패널이나 알림으로 돌아왔을 때 포커스를 둘 곳
   const [returnFocus, setReturnFocus] = useState<string>()
+  const push = usePushConsent(pushExample)
   const meId = parts.flatMap((part) => part.members).find((member) => member.isMe)?.id ?? ""
   const me = findMember(parts, meId)
   const opener = useRef<HTMLElement | null>(null)
@@ -444,6 +450,8 @@ export function TimelineView({
           parts={parts}
           today={today}
           focusedId={returnFocus}
+          pushConsent={push.consent}
+          onTurnOnPush={push.request}
           onOpen={openNotification}
           onReadAll={() => setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))}
           onRetry={reloadNotifications}
@@ -512,6 +520,10 @@ export function TimelineView({
           backLabel={backTo?.from === "task" ? "업무로 돌아가기" : "알림으로 돌아가기"}
           onClose={closePanel}
         />
+      )}
+      {/* 처음 들어왔을 때 한 번. 알림이나 요청을 바로 연 주소에서는 가리지 않는다 */}
+      {(push.consent === "waiting" || (push.consent === "ask" && !openRequestId && openNotifications === null)) && (
+        <PushConsentDialog isWaiting={push.consent === "waiting"} onAccept={push.request} onLater={push.later} />
       )}
     </div>
   )

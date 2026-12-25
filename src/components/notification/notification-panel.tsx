@@ -1,9 +1,11 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Icon } from "@/components/icon"
 import { NotificationItem } from "@/components/notification/notification-item"
 import { SidePanel } from "@/components/side-panel"
+import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
 import { describeNotification, groupByDay, type AppNotification } from "@/lib/notification"
+import type { PushConsent } from "@/lib/push-consent"
 import { findMember, type TeamRequest } from "@/lib/request"
 import type { Part } from "@/lib/timeline"
 
@@ -19,6 +21,8 @@ export function NotificationPanel({
   parts,
   today,
   focusedId,
+  pushConsent,
+  onTurnOnPush,
   onOpen,
   onReadAll,
   onRetry,
@@ -31,11 +35,14 @@ export function NotificationPanel({
   today: string
   /** 요청에서 돌아왔을 때 포커스를 둘 알림 */
   focusedId?: string
+  pushConsent: PushConsent
+  onTurnOnPush: () => void
   onOpen: (notification: AppNotification) => void
   onReadAll: () => void
   onRetry: () => void
   onClose: () => void
 }) {
+  const [isBlockedHidden, setIsBlockedHidden] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const hasUnread = notifications.some((notification) => !notification.isRead)
 
@@ -76,13 +83,52 @@ export function NotificationPanel({
           </Button>
         </div>
       )
-    if (notifications.length === 0)
+    return (
+      <div className="flex flex-1 flex-col gap-4">
+        {renderPushPrompt()}
+        {notifications.length > 0 ? (
+          renderList()
+        ) : (
+          <div className="flex flex-1 flex-col items-center justify-center gap-1">
+            <p className="text-title-sm">알림이 없어요</p>
+            <p className="text-body-md text-text-tertiary">요청이 오거나 상태가 바뀌면 여기에 모여요</p>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  /** 컴퓨터 알림을 켜지 않은 사람에게만 보인다 */
+  function renderPushPrompt() {
+    if (pushConsent === "off")
       return (
-        <div className="flex flex-1 flex-col items-center justify-center gap-1">
-          <p className="text-title-sm">알림이 없어요</p>
-          <p className="text-body-md text-text-tertiary">요청이 오거나 상태가 바뀌면 여기에 모여요</p>
-        </div>
+        <Banner
+          tone="info"
+          icon="bell"
+          title="컴퓨터 알림 켜기"
+          description="Tenet을 안 봐도 화면에 표시"
+          action={
+            <Button size="small" onClick={onTurnOnPush}>
+              켜기
+            </Button>
+          }
+        />
       )
+    // 한 번 차단하면 다시 물을 수 없어서 직접 푸는 방법을 알려 준다
+    if (pushConsent === "blocked" && !isBlockedHidden)
+      return (
+        <Banner
+          tone="info"
+          icon="bell"
+          title="브라우저에서 알림 차단됨"
+          description="주소창 왼쪽 아이콘에서 알림 허용"
+          onDismiss={() => setIsBlockedHidden(true)}
+        />
+      )
+    return null
+  }
+
+  function renderList() {
     return (
       <div ref={listRef} tabIndex={-1} className="-mx-3 flex flex-col gap-4 outline-none">
         {groupByDay(notifications, today).map(({ date, title, items }, index) => (

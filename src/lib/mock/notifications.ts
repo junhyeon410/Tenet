@@ -1,4 +1,5 @@
 import type { AppNotification } from "@/lib/notification"
+import type { PushConsent } from "@/lib/push-consent"
 
 // ⚠️ 전부 예시 데이터(mock). DB를 연결하면 이 파일을 지운다. 내용은 Figma 알림 시안과 같다. 최근 것이 위.
 export const mockNotifications: AppNotification[] = [
@@ -56,4 +57,12 @@ export const mockNotificationExamples: Record<
   empty: { label: "알림이 없을 때", status: "ready", items: [] },
   error: { label: "불러오지 못했을 때", status: "error", items: mockNotifications },
   loading: { label: "불러오는 중", status: "loading", items: mockNotifications },
+}
+
+/** 알림 동의 상태. panel이 있으면 알림 패널을 같이 열어 둔다 */
+export const mockPushExamples: Record<string, { label: string; consent: PushConsent; panel?: "ready" }> = {
+  ask: { label: "처음 들어왔을 때 동의 창", consent: "ask" },
+  waiting: { label: "브라우저 허용 창이 떠 있을 때", consent: "waiting" },
+  off: { label: "[나중에]를 눌렀을 때", consent: "off", panel: "ready" },
+  blocked: { label: "브라우저에서 차단했을 때", consent: "blocked", panel: "ready" },
 }
