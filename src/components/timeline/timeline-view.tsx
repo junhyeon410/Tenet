@@ -445,6 +445,7 @@ export function TimelineView({
           today={today}
           focusedId={returnFocus}
           onOpen={openNotification}
+          onReadAll={() => setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))}
           onRetry={reloadNotifications}
           onClose={closePanel}
         />
@@ -507,6 +508,8 @@ export function TimelineView({
           today={today}
           onChange={(patch) => changeRequest(openRequest.id, patch)}
           onOpenTask={show}
+          onBack={backTo ? goBack : undefined}
+          backLabel={backTo?.from === "task" ? "업무로 돌아가기" : "알림으로 돌아가기"}
           onClose={closePanel}
         />
       )}

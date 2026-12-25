@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { Icon } from "@/components/icon"
 import { NotificationItem } from "@/components/notification/notification-item"
 import { SidePanel } from "@/components/side-panel"
@@ -22,6 +22,7 @@ export function NotificationPanel({
   today,
   focusedId,
   onOpen,
+  onReadAll,
   onRetry,
   onClose,
 }: {
@@ -33,9 +34,13 @@ export function NotificationPanel({
   /** 요청에서 돌아왔을 때 포커스를 둘 알림 */
   focusedId?: string
   onOpen: (notification: AppNotification) => void
+  onReadAll: () => void
   onRetry: () => void
   onClose: () => void
 }) {
+  const listRef = useRef<HTMLDivElement>(null)
+  const hasUnread = status === "ready" && notifications.some((notification) => !notification.isRead)
+
   useEffect(() => {
     if (focusedId) document.getElementById(itemId(focusedId))?.focus()
   }, [focusedId])
@@ -44,7 +49,23 @@ export function NotificationPanel({
     <SidePanel
       title="알림"
       onClose={onClose}
-      actions={<IconButton icon="settings" label="알림 설정" {...NOT_READY} />}
+      actions={
+        <>
+          {hasUnread && (
+            <Button
+              variant="invisible"
+              onClick={() => {
+                onReadAll()
+                // 누르면 버튼이 사라지므로 포커스를 목록으로 옮긴다
+                listRef.current?.focus()
+              }}
+            >
+              모두 읽음
+            </Button>
+          )}
+          <IconButton icon="settings" label="알림 설정" {...NOT_READY} />
+        </>
+      }
     >
       {renderBody()}
     </SidePanel>
@@ -85,7 +106,7 @@ export function NotificationPanel({
         </div>
       )
     return (
-      <div className="-mx-3 flex flex-col gap-4">
+      <div ref={listRef} tabIndex={-1} className="-mx-3 flex flex-col gap-4 outline-none">
         {groupByDay(notifications, today).map(({ date, title, items }) => (
           <section key={date} className="flex flex-col gap-1">
             <h3 className="px-3 text-label-sm text-text-tertiary">{title}</h3>

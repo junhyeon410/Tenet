@@ -37,6 +37,8 @@ export function RequestDetailPanel({
   initialDialog = null,
   onChange,
   onOpenTask,
+  onBack,
+  backLabel,
   onClose,
 }: {
   request: TeamRequest
@@ -48,6 +50,9 @@ export function RequestDetailPanel({
   /** 저장하지 못하면 reject한다 */
   onChange: (patch: Partial<TeamRequest>) => Promise<void>
   onOpenTask: (id: string) => void
+  /** 업무나 알림에서 열었을 때만 */
+  onBack?: () => void
+  backLabel?: string
   onClose: () => void
 }) {
   const [dialog, setDialog] = useState(initialDialog)
@@ -96,6 +101,8 @@ export function RequestDetailPanel({
   return (
     <SidePanel
       title={PANEL_TITLE[role]}
+      onBack={onBack}
+      backLabel={backLabel}
       onClose={onClose}
       actions={<IconButton icon="more" label="더보기" {...NOT_READY} />}
       bottom={
