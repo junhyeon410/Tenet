@@ -1,0 +1,64 @@
+import type { ReactNode } from "react"
+import { cn } from "@/lib/utils"
+
+// Tenet 아이콘 (Figma L (5) Asset). 16px 칸에 선으로 그린다. 색은 글자 색처럼 text-icon-*로 바꾼다.
+// 쓰는 것만 옮겨 두고, 새 화면에서 필요할 때 더한다.
+const paths = {
+  plus: <path d="M8 3.333v9.334M3.333 8h9.334" strokeWidth={1.25} />,
+  calendar: (
+    <>
+      <path d="M4.333 3.333h7.334c.92 0 1.666.746 1.666 1.667v6.667c0 .92-.746 1.666-1.666 1.666H4.333c-.92 0-1.666-.746-1.666-1.666V5c0-.92.746-1.667 1.666-1.667ZM2.667 6.333h10.666M5.333 2.333v2M10.667 2.333v2" />
+      <rect x={8.45} y={8.117} width={2.933} height={2.933} rx={0.64} fill="currentColor" stroke="none" />
+    </>
+  ),
+  ask: (
+    <>
+      <path d="M4.333 3h7.334c.92 0 1.666.746 1.666 1.667v4.666c0 .92-.746 1.667-1.666 1.667h-3l-2 2v-2H4.333c-.92 0-1.666-.746-1.666-1.667V4.667C2.667 3.747 3.413 3 4.333 3Z" />
+      <path d="M6.833 5.667A1.167 1.167 0 1 1 8 6.833v.334" />
+      <circle cx={8} cy={8.833} r={0.96} fill="currentColor" stroke="none" />
+    </>
+  ),
+  todo: (
+    <>
+      <path d="m3 4.667 1 1L5.667 4M7.667 4.833H13M3 8l1 1 1.667-1.667M7.667 8.167H13M7.667 11.5h3" />
+      <rect x={2.783} y={9.95} width={2.933} height={2.933} rx={0.64} fill="currentColor" stroke="none" />
+    </>
+  ),
+  settings: (
+    <>
+      <path d="M2.667 4.667h2.166M7.167 4.667h6.166M2.667 8h10.666M2.667 11.333h3.5M8.5 11.333h4.833" />
+      <circle cx={6} cy={4.667} r={1.167} />
+      <circle cx={10} cy={8} r={1.267} fill="currentColor" stroke="none" />
+      <circle cx={7.333} cy={11.333} r={1.167} />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M4 10.667V7.333a4 4 0 1 1 8 0v3.334l1 1H3l1-1Z" />
+      <circle cx={8} cy={13.5} r={1.333} fill="currentColor" stroke="none" />
+    </>
+  ),
+  filter: <path d="M2.667 4.667h10.666M4.667 8h6.666M6.667 11.333h2.666" />,
+  "chevron-left": <path d="M9.333 4.667 6 8l3.333 3.333" />,
+  "chevron-right": <path d="M6.667 4.667 10 8l-3.333 3.333" />,
+  "chevron-down": <path d="M4.667 6.667 8 10l3.333-3.333" />,
+} satisfies Record<string, ReactNode>
+
+export type IconName = keyof typeof paths
+
+export function Icon({ name, className }: { name: IconName; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={0.833}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={cn("size-4 shrink-0", className)}
+    >
+      {paths[name]}
+    </svg>
+  )
+}
