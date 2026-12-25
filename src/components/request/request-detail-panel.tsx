@@ -134,7 +134,9 @@ export function RequestDetailPanel({
           note={
             status === "confirmed" && request.confirmedAt
               ? `${request.confirmedAt} 확인 완료`
-              : describeDue(request.due, today)
+              : status === "declined"
+                ? undefined
+                : describeDue(request.due, today)
           }
         >
           {formatWithWeekday(request.due)}
