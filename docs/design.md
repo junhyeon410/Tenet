@@ -51,7 +51,7 @@
 | `text/on-brand` | #FFFFFF | `--primary-foreground` | |
 | `text/brand` | #F58E6B | | 7.5:1 |
 | `icon/primary` · `secondary` · `disabled` | #D4D4D4 · #9B9B9B · #5A5A5A | | |
-| `icon/brand` · `danger` · `warning` | #EA6036 · #F47C7C · #E3B04B | | |
+| `icon/brand` · `danger` · `warning` | #EA6036 · #FF7A66 · #E3B04B | | |
 
 - `text/tertiary`를 `bg/emphasis` 위에 쓰지 않는다(4.2:1로 미달). 칩 글자는 `text/primary`
 - `text/muted`(#7F7F7F)는 본문 위에서 4.4:1로 미달이라 쓰지 않는다
@@ -65,7 +65,7 @@
 | `border/strong` | #4A4A4A | | 강조한 구분선 |
 | `border/field` | #787878 | `--input` | 입력창, 체크박스, 요청 블록. 3:1 이상이 필요한 곳 |
 | `border/focus` | #F17750 | `--ring` | 키보드 포커스 |
-| `border/danger` | #F47C7C | | 오류가 난 입력창 |
+| `border/danger` | #FF7A66 | | 오류가 난 입력창 |
 
 ## 2. Colors — 브랜드·상태·파트
 
@@ -77,7 +77,7 @@
 | `bg/warning-subtle` + `text/warning` | #362B17 + #E3B04B | | 요청됨 |
 | `bg/info-subtle` + `text/info` | #1F3242 + #6F9CE0 | | 수락 |
 | `bg/success-subtle` + `text/success` | #263A2D + #6DBA87 | | 확인 완료 |
-| `bg/danger-subtle` + `text/danger` | #3B2426 + #F47C7C | | 오류 |
+| `bg/danger-subtle` + `text/danger` | #4A2722 + #FF7A66 | | 오류 |
 | `bg/danger` | #CE2739 | `--destructive` | 삭제 버튼 |
 
 - #EA6036 위에는 흰 글자를 올리지 않는다(3.37:1로 미달). 흰 글자는 `bg/brand` 위에

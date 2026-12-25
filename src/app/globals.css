@@ -96,7 +96,7 @@
   --icon-secondary: #9b9b9b;
   --icon-disabled: #5a5a5a;
   --icon-brand: var(--brand-100);
-  --icon-danger: #f47c7c;
+  --icon-danger: #ff7a66;
   --icon-warning: #e3b04b;
 
   /* 테두리 */
@@ -105,7 +105,7 @@
   --border-strong: #4a4a4a;
   --border-field: #787878;
   --border-focus: var(--brand-110);
-  --border-danger: #f47c7c;
+  --border-danger: #ff7a66;
 
   /* 브랜드 */
   --bg-brand: var(--brand-80);
@@ -121,8 +121,8 @@
   --text-info: #6f9ce0;
   --bg-success-subtle: #263a2d;
   --text-success: #6dba87;
-  --bg-danger-subtle: #3b2426;
-  --text-danger: #f47c7c;
+  --bg-danger-subtle: #4a2722;
+  --text-danger: #ff7a66;
   --bg-danger: var(--red-solid);
 
   /* 파트 1~8 — border와 fg는 같은 값, border-subtle은 border의 32% */
