@@ -258,18 +258,15 @@ export function RequestDetailPanel({
         </RequestActionCard>
       )
     }
-    if (status === "accepted")
+    if (status === "accepted" || status === "revising")
       return (
-        <RequestActionCard title={`${formatWithWeekday(request.due)}까지 전달해 주세요`}>
-          <ActionButton variant="primary" onClick={() => act({ status: "inProgress" })}>
-            작업 시작
-          </ActionButton>
-          {adjustButton}
-        </RequestActionCard>
-      )
-    if (status === "inProgress" || status === "revising")
-      return (
-        <RequestActionCard title={status === "revising" ? "수정한 것을 다시 전달해 주세요" : "다 되면 전달해 주세요"}>
+        <RequestActionCard
+          title={
+            status === "revising"
+              ? "수정한 것을 다시 전달해 주세요"
+              : `${formatWithWeekday(request.due)}까지 전달해 주세요`
+          }
+        >
           <ActionButton variant="primary" onClick={() => openDialog("deliver")}>
             {status === "revising" ? "다시 전달하기" : "전달하기"}
           </ActionButton>

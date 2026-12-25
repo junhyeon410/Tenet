@@ -4,8 +4,7 @@ import type { Member, Part, TimelineItem } from "@/lib/timeline"
 export type RequestStatus =
   | "requested"
   | "accepted"
-  | "inProgress"
-  /** 전달한 것을 고쳐 달라고 한 상태. 진행 단계로는 진행 중이다 */
+  /** 전달한 것을 고쳐 달라고 한 상태. 진행 단계로는 수락으로 돌아간다 */
   | "revising"
   | "delivered"
   | "confirmed"

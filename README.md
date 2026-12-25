@@ -44,7 +44,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Pretendard (n
 | --- | --- | --- |
 | `/timeline` | S-10 타임라인 | 예시 데이터로 화면만. 업무 상세·만들기(P-01), 요청 보내기(P-03), 요청 상세(P-02) 패널 포함, 고친 내용은 새로고침하면 사라짐. 확인 필요 |
 | `/dev/tokens` | 디자인 토큰 확인용 | |
-| `/dev/requests` | 요청 상세를 상태 10개별로 바로 열어 보는 확인용 목록 | 예시 데이터 |
+| `/dev/requests` | 요청 상세를 상태 9개별로 바로 열어 보는 확인용 목록 | 예시 데이터 |
 
 ## 폴더 구조
 

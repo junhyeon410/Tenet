@@ -10,7 +10,6 @@ const STATUS: Record<RequestStatus | "adjusting", { label: string; className: st
   requested: { label: "요청됨", className: WAITING },
   adjusting: { label: "조정 중", className: WAITING },
   accepted: { label: "수락", className: WORKING },
-  inProgress: { label: "진행 중", className: WORKING },
   revising: { label: "수정 요청", className: WORKING },
   delivered: { label: "전달됨", className: WAITING },
   confirmed: { label: "확인 완료", className: "bg-bg-success-subtle text-text-success" },

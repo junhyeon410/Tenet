@@ -102,7 +102,7 @@ export const mockRequests: TeamRequest[] = [
     toPartId: "server",
     toMemberId: "taemin",
     due: "2026-12-08",
-    status: "inProgress",
+    status: "accepted",
     sentAt: "월요일 오전 11:30",
     acceptedOn: "2026-12-07",
     messages: [],
@@ -115,12 +115,10 @@ const acceptedIcon: TeamRequest = { ...appIcon, status: "accepted", acceptedOn: 
 export const mockRequestExamples: Record<string, { label: string; request: TeamRequest }> = {
   "received-requested": { label: "받은 요청 · 요청됨", request: appIcon },
   "received-part": { label: "받은 요청 · 파트로 받음", request: splashImage },
-  "received-accepted": { label: "받은 요청 · 수락", request: acceptedIcon },
-  "received-in-progress": {
-    label: "받은 요청 · 진행 중",
+  "received-accepted": {
+    label: "받은 요청 · 수락",
     request: {
       ...acceptedIcon,
-      status: "inProgress",
       messages: [
         ...appIcon.messages,
         { id: "m5", authorId: "junhyun", at: "오늘 오전 11:20", body: "둘 다 드릴게요" },

@@ -1,14 +1,13 @@
 import type { RequestStatus } from "@/lib/request"
 import { cn } from "@/lib/utils"
 
-const STEPS = ["요청됨", "수락", "진행 중", "전달됨", "확인"]
+const STEPS = ["요청됨", "수락", "전달됨", "확인"]
 const STEP_OF: Record<Exclude<RequestStatus, "declined">, number> = {
   requested: 0,
   accepted: 1,
-  inProgress: 2,
-  revising: 2,
-  delivered: 3,
-  confirmed: 4,
+  revising: 1,
+  delivered: 2,
+  confirmed: 3,
 }
 
 // Figma "RequestFlowBar". 지금 단계는 막대가 거기까지 차고 글자가 굵어진다
