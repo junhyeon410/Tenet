@@ -4,16 +4,6 @@ export type PartColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
 export type TaskStatus = "planned" | "inProgress" | "done"
 
-/** 업무에서 다른 파트로 보낸 요청 */
-export type SentRequest = {
-  id: string
-  title: string
-  to: string
-  due: string
-  memo?: string
-  status: "requested" | "adjusting" | "accepted" | "delivered"
-}
-
 export type TimelineItem = {
   id: string
   /** 업무 / 수락한 요청 / 부재 */
@@ -24,7 +14,6 @@ export type TimelineItem = {
   /** 없으면 예정 */
   status?: TaskStatus
   memo?: string
-  sentRequests?: SentRequest[]
 }
 
 export type Member = { id: string; name: string; isMe?: boolean; items: TimelineItem[] }

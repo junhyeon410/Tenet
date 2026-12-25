@@ -29,9 +29,6 @@ export const mockParts: Part[] = [
             start: "2026-12-10",
             end: "2026-12-12",
             memo: "프로필 사진은 원형, 한 줄 소개는 선택",
-            sentRequests: [
-              { id: "s1", title: "프로필 항목 문구", to: "민지 (기획)", due: "2026-12-09", status: "requested" },
-            ],
           },
           { id: "t3", type: "task", title: "디자인 QA", start: "2026-12-14", end: "2026-12-16" },
         ],
@@ -42,7 +39,6 @@ export const mockParts: Part[] = [
         items: [
           { id: "t4", type: "task", title: "컴포넌트 정리", start: "2026-12-07", end: "2026-12-07", status: "done" },
           { id: "t5", type: "task", title: "온보딩 화면 디자인", start: "2026-12-08", end: "2026-12-11", status: "inProgress" },
-          { id: "r1", type: "request", title: "알림 권한 화면 시안", start: "2026-12-09", end: "2026-12-12" },
         ],
       },
     ],
@@ -58,7 +54,6 @@ export const mockParts: Part[] = [
         items: [
           { id: "t6", type: "task", title: "결제 정책 확정", start: "2026-12-07", end: "2026-12-09", status: "inProgress" },
           { id: "t7", type: "task", title: "온보딩 기획서 v2", start: "2026-12-10", end: "2026-12-12" },
-          { id: "r2", type: "request", title: "온보딩 문구 확정", start: "2026-12-07", end: "2026-12-09" },
         ],
       },
       {
@@ -66,7 +61,6 @@ export const mockParts: Part[] = [
         name: "서연",
         items: [
           { id: "t8", type: "task", title: "알림 정책 정리", start: "2026-12-07", end: "2026-12-08", status: "done" },
-          { id: "r3", type: "request", title: "로그인 에러 문구", start: "2026-12-07", end: "2026-12-08", status: "done" },
           { id: "t9", type: "task", title: "QA 시나리오 작성", start: "2026-12-11", end: "2026-12-15" },
         ],
       },
@@ -94,6 +88,7 @@ export const mockParts: Part[] = [
         items: [
           { id: "t14", type: "task", title: "홈 화면 레이아웃", start: "2026-12-09", end: "2026-12-12" },
           { id: "t15", type: "task", title: "온보딩 화면 구현", start: "2026-12-14", end: "2026-12-17" },
+          { id: "t18", type: "task", title: "스토어 제출 준비", start: "2026-12-14", end: "2026-12-16" },
         ],
       },
     ],
@@ -108,6 +103,7 @@ export const mockParts: Part[] = [
         name: "예린",
         items: [
           { id: "t16", type: "task", title: "로그인 화면 구현", start: "2026-12-07", end: "2026-12-10" },
+          { id: "t19", type: "task", title: "앱 시작 화면 구현", start: "2026-12-14", end: "2026-12-15" },
         ],
       },
     ],
@@ -128,7 +124,6 @@ export const mockParts: Part[] = [
         id: "taemin",
         name: "태민",
         items: [
-          { id: "r4", type: "request", title: "푸시 인증 키 전달", start: "2026-12-07", end: "2026-12-08" },
         ],
       },
     ],

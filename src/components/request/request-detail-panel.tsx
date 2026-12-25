@@ -1,0 +1,334 @@
+import { useEffect, useRef, useState } from "react"
+import { PropertyRow } from "@/components/property-row"
+import { ActionButton, RequestActionCard } from "@/components/request/request-action-card"
+import { AdjustDialog, DeliverDialog, ReasonDialog } from "@/components/request/request-dialogs"
+import { Composer } from "@/components/request/composer"
+import { RequestFlowBar } from "@/components/request/request-flow-bar"
+import { RequestNote } from "@/components/request/request-note"
+import { RequestThread } from "@/components/request/request-thread"
+import { SidePanel } from "@/components/side-panel"
+import { ActionMenu } from "@/components/ui/action-menu"
+import { Banner } from "@/components/ui/banner"
+import { IconButton } from "@/components/ui/icon-button"
+import { formatLong, formatWithWeekday } from "@/lib/date"
+import { NOT_READY } from "@/lib/not-ready"
+import {
+  describeDue,
+  findMember,
+  personLabel,
+  receiverLabel,
+  roleOf,
+  type TeamRequest,
+} from "@/lib/request"
+import { findItem, type Part } from "@/lib/timeline"
+
+const PANEL_TITLE = { sender: "보낸 요청", receiver: "받은 요청", other: "요청" }
+const NOW = "방금"
+
+type DialogName = "adjust" | "decline" | "deliver" | "revise"
+
+/** P-02 요청 상세. 보낸 쪽과 받는 쪽이 같은 화면을 보고, 지금 할 일이 있는 쪽에만 버튼 카드가 보인다 */
+export function RequestDetailPanel({
+  request,
+  parts,
+  meId,
+  today,
+  onChange,
+  onOpenTask,
+  onClose,
+}: {
+  request: TeamRequest
+  parts: Part[]
+  meId: string
+  today: string
+  /** 저장하지 못하면 reject한다 */
+  onChange: (patch: Partial<TeamRequest>) => Promise<void>
+  onOpenTask: (id: string) => void
+  onClose: () => void
+}) {
+  const [dialog, setDialog] = useState<DialogName | null>(null)
+  const [hasFailed, setHasFailed] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const dialogOpener = useRef<HTMLElement | null>(null)
+
+  const { status, proposal } = request
+  const role = roleOf(request, findMember(parts, meId))
+  const task = findItem(parts, request.taskId)
+  const receiver = findMember(parts, request.toMemberId)
+  const myPart = findMember(parts, meId)?.part
+  const nameOf = (id: string | undefined) => findMember(parts, id)?.member.name ?? "나간 팀원"
+  const isClosed = status === "confirmed" || status === "declined"
+
+  // 누른 버튼이 사라지면 포커스가 갈 곳을 잃는다. 그때는 제목에 둬서 키보드로 이어갈 수 있게 한다
+  useEffect(() => {
+    if (document.activeElement === document.body) heading.current?.focus({ preventScroll: true })
+  }, [status, proposal, request.toMemberId])
+
+  const save = async (patch: Partial<TeamRequest>) => {
+    try {
+      await onChange(patch)
+      setHasFailed(false)
+      return true
+    } catch {
+      return false
+    }
+  }
+  /** 창 없이 바로 처리하는 버튼. 실패하면 카드 위에 알린다 */
+  const act = async (patch: Partial<TeamRequest>) => setHasFailed(!(await save(patch)))
+
+  const openDialog = (name: DialogName) => {
+    dialogOpener.current = document.activeElement as HTMLElement | null
+    setDialog(name)
+  }
+  const openAdjust = () => openDialog("adjust")
+  const counterpart = role === "sender" ? receiverLabel(parts, request) : personLabel(parts, request.fromId)
+  const dialogProps = {
+    description: `${request.title} · ${counterpart}`,
+    // 취소하면 눌렀던 버튼으로, 그 버튼이 없어졌으면 제목으로 돌아간다
+    finalFocus: () => (dialogOpener.current?.isConnected ? dialogOpener.current : heading.current),
+    onClose: () => setDialog(null),
+  }
+
+  return (
+    <SidePanel
+      title={PANEL_TITLE[role]}
+      onClose={onClose}
+      actions={<IconButton icon="more" label="더보기" {...NOT_READY} />}
+      bottom={
+        !isClosed && (
+          <>
+            <div className="flex shrink-0 flex-col gap-3 px-6 pb-4 empty:hidden">
+              {hasFailed && <Banner title="처리하지 못했어요" description="인터넷 연결을 확인하고 다시 눌러 주세요." />}
+              {renderActions()}
+            </div>
+            <Composer
+              onSend={async (body) => {
+                const message = { id: crypto.randomUUID(), authorId: meId, at: NOW, body }
+                const isSent = await save({ messages: [...request.messages, message] })
+                setHasFailed(!isSent)
+                return isSent
+              }}
+            />
+          </>
+        )
+      }
+    >
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h3 ref={heading} tabIndex={-1} className="text-title-lg wrap-anywhere outline-none">
+            {request.title}
+          </h3>
+          <p className="text-label-sm text-text-tertiary">
+            {personLabel(parts, request.fromId)} → {receiverLabel(parts, request)}
+          </p>
+        </div>
+        {status !== "declined" && <RequestFlowBar status={status} />}
+        {waitingText() && <p className="text-label-sm text-text-tertiary">{waitingText()}</p>}
+      </div>
+
+      <RequestNote request={request} nameOf={nameOf} isReceiver={role === "receiver"} />
+
+      <div className="flex flex-col gap-1">
+        <PropertyRow
+          label="마감일"
+          note={
+            status === "confirmed" && request.confirmedAt
+              ? `${request.confirmedAt} 확인 완료`
+              : describeDue(request.due, today)
+          }
+        >
+          {formatWithWeekday(request.due)}
+        </PropertyRow>
+        <PropertyRow
+          label="관련 업무"
+          note={task ? `${task.member.isMe ? "나" : task.member.name} · ${formatWithWeekday(task.item.start)} 시작` : undefined}
+        >
+          {task ? (
+            <button
+              type="button"
+              onClick={() => onOpenTask(task.item.id)}
+              className="cursor-pointer rounded-sm text-left underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-border-focus"
+            >
+              {task.item.title}
+            </button>
+          ) : (
+            <span className="text-text-tertiary">삭제된 업무</span>
+          )}
+        </PropertyRow>
+        {!request.toMemberId && <PropertyRow label="담당자">미정</PropertyRow>}
+        {request.memo && <PropertyRow label="메모">{request.memo}</PropertyRow>}
+      </div>
+
+      <RequestThread
+        messages={request.messages}
+        nameOf={nameOf}
+        closedText={
+          status === "confirmed"
+            ? "끝난 요청이라 대화를 쓸 수 없어요"
+            : status === "declined"
+              ? "거절된 요청이라 대화를 쓸 수 없어요"
+              : undefined
+        }
+      />
+
+      {renderDialog()}
+    </SidePanel>
+  )
+
+  /** 내 차례가 아닐 때 누구를 기다리는지 */
+  function waitingText() {
+    if (proposal) {
+      if (role === "other" || proposal.byId !== meId) return null
+      return `${nameOf(role === "sender" ? request.toMemberId : request.fromId)} 님의 답을 기다리는 중`
+    }
+    if (role === "sender" && status === "requested") {
+      const who = receiver ? `${receiver.member.name} 님` : receiverLabel(parts, request)
+      return `${who}의 답을 기다리는 중 · ${request.sentAt} 보냄`
+    }
+    if (role === "receiver" && status === "delivered") return `${nameOf(request.fromId)} 님의 확인을 기다리는 중`
+    return null
+  }
+
+  function renderActions() {
+    if (role === "other") return null
+
+    // 상대가 날짜를 제안했으면 그 답이 먼저다
+    if (proposal && proposal.byId !== meId)
+      return (
+        <RequestActionCard title="제안받은 날짜를 확인해 주세요">
+          <ActionButton
+            variant="primary"
+            onClick={() =>
+              act({
+                due: proposal.due,
+                proposal: undefined,
+                // 수락 전이었으면 날짜를 맞춘 것이 곧 수락이다
+                ...(status === "requested" && { status: "accepted", acceptedOn: today }),
+              })
+            }
+          >
+            {formatLong(proposal.due)}로 수락
+          </ActionButton>
+          <ActionButton onClick={openAdjust}>다시 제안</ActionButton>
+        </RequestActionCard>
+      )
+
+    if (role === "sender")
+      return status === "delivered" ? (
+        <RequestActionCard title="전달받은 것을 확인해 주세요">
+          <ActionButton variant="primary" onClick={() => act({ status: "confirmed", confirmedAt: NOW })}>
+            확인 완료
+          </ActionButton>
+          <ActionButton onClick={() => openDialog("revise")}>수정 요청</ActionButton>
+        </RequestActionCard>
+      ) : null
+
+    // 내가 제안한 날짜의 답을 기다리는 동안에도 일은 이어서 할 수 있다
+    const adjustButton = !proposal && <ActionButton onClick={openAdjust}>날짜 조정</ActionButton>
+    const accept = { status: "accepted", acceptedOn: today } as const
+
+    if (status === "requested") {
+      if (proposal) return null
+      if (request.toMemberId)
+        return (
+          <RequestActionCard title="수락 여부를 정해 주세요">
+            <ActionButton variant="primary" onClick={() => act(accept)}>
+              수락
+            </ActionButton>
+            {adjustButton}
+            <ActionButton onClick={() => openDialog("decline")}>거절</ActionButton>
+          </RequestActionCard>
+        )
+      const others = myPart?.members.filter((member) => member.id !== meId) ?? []
+      return (
+        <RequestActionCard title="담당할 사람을 정해 주세요" description="내가 맡으면 바로 수락돼요">
+          <ActionButton variant="primary" onClick={() => act({ ...accept, toMemberId: meId })}>
+            내가 맡기
+          </ActionButton>
+          {others.length > 0 && (
+            <ActionMenu
+              trigger={<ActionButton>담당자 지정</ActionButton>}
+              items={others.map((member) => ({
+                label: member.name,
+                onSelect: () => act({ toMemberId: member.id }),
+              }))}
+            />
+          )}
+          <ActionButton onClick={() => openDialog("decline")}>거절</ActionButton>
+        </RequestActionCard>
+      )
+    }
+    if (status === "accepted")
+      return (
+        <RequestActionCard title={`${formatWithWeekday(request.due)}까지 전달해 주세요`}>
+          <ActionButton variant="primary" onClick={() => act({ status: "inProgress" })}>
+            작업 시작
+          </ActionButton>
+          {adjustButton}
+        </RequestActionCard>
+      )
+    if (status === "inProgress" || status === "revising")
+      return (
+        <RequestActionCard title={status === "revising" ? "수정한 것을 다시 전달해 주세요" : "다 되면 전달해 주세요"}>
+          <ActionButton variant="primary" onClick={() => openDialog("deliver")}>
+            {status === "revising" ? "다시 전달하기" : "전달하기"}
+          </ActionButton>
+          {adjustButton}
+        </RequestActionCard>
+      )
+    return null
+  }
+
+  function renderDialog() {
+    switch (dialog) {
+      case "adjust":
+        return (
+          <AdjustDialog
+            {...dialogProps}
+            request={request}
+            taskStart={task?.item.start}
+            today={today}
+            onSubmit={(value) => save({ proposal: { ...value, byId: meId, at: NOW } })}
+          />
+        )
+      case "decline":
+        return (
+          <ReasonDialog
+            {...dialogProps}
+            title="요청 거절"
+            submitLabel="거절하기"
+            isDanger
+            label="거절 이유"
+            placeholder="어려운 이유, 대신 물어볼 사람"
+            hint={`${nameOf(request.fromId)} 님에게 그대로 전달되고, 되돌릴 수 없어요`}
+            onSubmit={(reason) => save({ status: "declined", decline: { byId: meId, at: NOW, reason } })}
+          />
+        )
+      case "revise":
+        return (
+          <ReasonDialog
+            {...dialogProps}
+            title="수정 요청"
+            submitLabel="수정 요청"
+            label="수정할 내용"
+            placeholder="바꿔야 할 부분"
+            hint={`${nameOf(request.toMemberId)} 님에게 그대로 전달돼요`}
+            onSubmit={(reason) => save({ status: "revising", revision: { at: NOW, reason } })}
+          />
+        )
+      case "deliver":
+        return (
+          <DeliverDialog
+            {...dialogProps}
+            title={status === "revising" ? "다시 전달하기" : "전달하기"}
+            onSubmit={(value) =>
+              // 전달하면 답을 못 받은 날짜 제안은 필요 없어진다
+              save({ status: "delivered", delivery: { ...value, at: NOW }, proposal: undefined })
+            }
+          />
+        )
+      default:
+        return null
+    }
+  }
+}

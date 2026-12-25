@@ -1,6 +1,6 @@
-import type { ReactNode } from "react"
 import { Icon } from "@/components/icon"
 import { MemberSelect } from "@/components/member-select"
+import { PropertyRow } from "@/components/property-row"
 import { SidePanel } from "@/components/side-panel"
 import { InlineText } from "@/components/task/inline-text"
 import { SentRequestItem } from "@/components/task/sent-request-item"
@@ -9,34 +9,39 @@ import { ActionMenu } from "@/components/ui/action-menu"
 import { Button } from "@/components/ui/button"
 import { DateInput } from "@/components/ui/date-input"
 import { IconButton } from "@/components/ui/icon-button"
+import type { TeamRequest } from "@/lib/request"
 import { changePeriod, describePeriod, type Part, type TimelineItem } from "@/lib/timeline"
 
 /** P-01 업무 / detail */
 export function TaskDetailPanel({
   item,
   memberId,
+  requests,
   parts,
   today,
   onChange,
   onAssign,
   onDelete,
   onRequest,
-  isRequestFocused,
+  onOpenRequest,
+  focused,
   onClose,
 }: {
   item: TimelineItem
   memberId: string
+  /** 이 업무에서 보낸 요청 */
+  requests: TeamRequest[]
   parts: Part[]
   today: string
   onChange: (patch: Partial<TimelineItem>) => void
   onAssign: (memberId: string) => void
   onDelete: () => void
   onRequest: () => void
-  /** 요청 만들기에서 돌아왔을 때 [요청하기]에 포커스를 둔다 */
-  isRequestFocused?: boolean
+  onOpenRequest: (id: string) => void
+  /** 다른 패널에서 돌아왔을 때 포커스를 둘 곳. [요청하기]이거나 보고 온 요청의 id */
+  focused?: "request-button" | (string & {})
   onClose: () => void
 }) {
-  const requests = item.sentRequests ?? []
   const status = item.status ?? "planned"
 
   return (
@@ -59,10 +64,10 @@ export function TaskDetailPanel({
       <TaskStatusControl value={status} onChange={(next) => onChange({ status: next })} />
 
       <div className="flex flex-col gap-1">
-        <PropertyRow label="담당자">
+        <PropertyRow isEditable label="담당자">
           <MemberSelect variant="row" label="담당자" parts={parts} value={memberId} onChange={onAssign} />
         </PropertyRow>
-        <PropertyRow label="기간">
+        <PropertyRow isEditable label="기간">
           <div className="flex flex-col gap-0.5">
             <span className="flex gap-1">
               <DateInput label="시작" value={item.start} onChange={(start) => onChange(changePeriod(item, { start }))} />
@@ -72,7 +77,7 @@ export function TaskDetailPanel({
             <span className="text-label-sm text-text-tertiary">{describePeriod(item, today)}</span>
           </div>
         </PropertyRow>
-        <PropertyRow label="메모">
+        <PropertyRow isEditable label="메모">
           <InlineText
             label="메모"
             value={item.memo ?? ""}
@@ -90,25 +95,27 @@ export function TaskDetailPanel({
           {requests.length > 0 && <span className="text-label-md text-text-tertiary">{requests.length}</span>}
         </h3>
         {requests.length > 0 ? (
-          requests.map((request) => <SentRequestItem key={request.id} request={request} />)
+          requests.map((request) => (
+            <SentRequestItem
+              key={request.id}
+              request={request}
+              parts={parts}
+              onOpen={() => onOpenRequest(request.id)}
+              autoFocus={focused === request.id}
+            />
+          ))
         ) : (
           <p className="text-body-md text-text-tertiary">다른 파트에게 받아야 할 것이 있으면 요청을 보내세요.</p>
         )}
-        <Button variant={status === "done" ? "secondary" : "primary"} onClick={onRequest} autoFocus={isRequestFocused}>
+        <Button
+          variant={status === "done" ? "secondary" : "primary"}
+          onClick={onRequest}
+          autoFocus={focused === "request-button"}
+        >
           <Icon name="plus" />
           요청하기
         </Button>
       </section>
     </SidePanel>
-  )
-}
-
-// Figma "PropertyRow"
-function PropertyRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="-mx-2 flex gap-3 rounded-md px-2 py-1.5 text-body-md hover:bg-bg-hover">
-      <span className="w-20 shrink-0 self-start text-text-secondary">{label}</span>
-      {children}
-    </div>
   )
 }

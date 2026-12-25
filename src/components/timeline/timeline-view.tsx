@@ -5,6 +5,7 @@ import { Icon } from "@/components/icon"
 import { CounterLabel } from "@/components/counter-label"
 import { PartCard } from "@/components/timeline/part-card"
 import { RequestCreatePanel, type NewRequest } from "@/components/request/request-create-panel"
+import { RequestDetailPanel } from "@/components/request/request-detail-panel"
 import { TaskCreatePanel, type NewTask } from "@/components/task/task-create-panel"
 import { TaskDetailPanel } from "@/components/task/task-detail-panel"
 import { TimelineSprintBar } from "@/components/timeline/timeline-sprint-bar"
@@ -13,16 +14,22 @@ import { IconButton } from "@/components/ui/icon-button"
 import { addDays, formatMonth, startOfWeek } from "@/lib/date"
 import { mockSendRequest } from "@/lib/mock/send-request"
 import { NOT_READY } from "@/lib/not-ready"
+import { addRequestBlocks, type TeamRequest } from "@/lib/request"
 import { addItem, findItem, removeItem, updateItem, type Part, type Sprint, type TimelineItem } from "@/lib/timeline"
 
 /** S-10 타임라인 / default */
 export function TimelineView({
   parts: initialParts,
+  requests: initialRequests,
+  openRequestId = null,
   sprint,
   today,
   closedParts = [],
 }: {
   parts: Part[]
+  requests: TeamRequest[]
+  /** 처음부터 열어 둘 요청 */
+  openRequestId?: string | null
   sprint: Sprint
   today: string
   closedParts?: string[]
@@ -33,48 +40,78 @@ export function TimelineView({
   const [closed, setClosed] = useState(() => new Set(closedParts))
   // DB를 연결하기 전이라 고친 내용은 이 화면에만 남고, 새로고침하면 예시 데이터로 돌아간다
   const [parts, setParts] = useState(initialParts)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [requests, setRequests] = useState(initialRequests)
+  // 업무나 요청의 id
+  const [selectedId, setSelectedId] = useState(openRequestId)
   const [isCreating, setIsCreating] = useState(false)
-  // 업무에서 [요청하기]를 누르면 requesting, 보내거나 취소하고 그 업무로 돌아오면 returned
-  const [requestStep, setRequestStep] = useState<"none" | "requesting" | "returned">("none")
+  const [isRequesting, setIsRequesting] = useState(false)
+  // 업무 패널에서 연 요청이면 그 업무. Esc를 누르면 여기로 돌아간다
+  const [backToTaskId, setBackToTaskId] = useState<string | null>(null)
+  // 업무 패널로 돌아왔을 때 포커스를 둘 곳
+  const [returnFocus, setReturnFocus] = useState<string>()
+  const meId = parts.flatMap((part) => part.members).find((member) => member.isMe)?.id ?? ""
   const opener = useRef<HTMLElement | null>(null)
 
-  // 요청 상세 화면은 아직 없어서 업무를 골랐을 때만 패널을 연다
-  const selected = findItem(parts, selectedId)
-  const openTask = !isCreating && selected?.item.type === "task" ? selected : null
-  const isPanelOpen = isCreating || openTask !== null
+  const openTask = isCreating ? null : findItem(parts, selectedId)
+  const openRequest = isCreating ? undefined : requests.find((request) => request.id === selectedId)
+  const isPanelOpen = isCreating || openTask !== null || openRequest !== undefined
 
   // 닫으면 패널을 열 때 눌렀던 곳으로 포커스를 돌려준다
   const rememberOpener = () => {
     opener.current = document.activeElement as HTMLElement | null
   }
-  const closePanel = () => {
-    setRequestStep("none")
+  /** 패널에 보여 줄 것을 바꾼다. 이전 패널에서 쓰던 상태는 지운다 */
+  const show = (id: string | null) => {
     setIsCreating(false)
-    setSelectedId(null)
+    setIsRequesting(false)
+    setBackToTaskId(null)
+    setReturnFocus(undefined)
+    setSelectedId(id)
+  }
+  const closePanel = () => {
+    show(null)
     if (isPanelOpen) opener.current?.focus()
   }
   const selectItem = (id: string) => {
     rememberOpener()
-    setRequestStep("none")
-    setIsCreating(false)
-    setSelectedId((prev) => (prev === id ? null : id))
+    show(selectedId === id ? null : id)
   }
   const createTask = ({ memberId, ...task }: NewTask) => {
     const id = crypto.randomUUID()
     setParts((prev) => addItem(prev, memberId, { id, type: "task", ...task }))
-    setIsCreating(false)
-    setSelectedId(id)
+    show(id)
   }
   const sendRequest = async (task: TimelineItem, request: NewRequest) => {
     await mockSendRequest()
-    const sent = { id: crypto.randomUUID(), status: "requested" as const, ...request }
-    setParts((prev) => updateItem(prev, task.id, { sentRequests: [sent, ...(task.sentRequests ?? [])] }))
-    setRequestStep("returned")
+    const sent: TeamRequest = {
+      ...request,
+      id: crypto.randomUUID(),
+      taskId: task.id,
+      fromId: meId,
+      status: "requested",
+      sentAt: "방금",
+      messages: [],
+    }
+    setRequests((prev) => [sent, ...prev])
+    returnToTask("request-button")
+  }
+  const changeRequest = async (id: string, patch: Partial<TeamRequest>) => {
+    await mockSendRequest()
+    setRequests((prev) => prev.map((request) => (request.id === id ? { ...request, ...patch } : request)))
+  }
+  const returnToTask = (focus: string) => {
+    setIsRequesting(false)
+    setReturnFocus(focus)
   }
   // Esc는 한 단계씩 돌아간다
-  const goBack = () => (openTask && requestStep === "requesting" ? setRequestStep("returned") : closePanel())
-  const me = parts.flatMap((part) => part.members).find((member) => member.isMe)
+  const goBack = () => {
+    if (openTask && isRequesting) return returnToTask("request-button")
+    if (openRequest && backToTaskId) {
+      show(backToTaskId)
+      return setReturnFocus(openRequest.id)
+    }
+    closePanel()
+  }
 
   // 위쪽 ‹ ›와 [오늘]은 모든 파트를 다시 같은 주로 맞춘다
   const showWeek = (next: string) => {
@@ -102,8 +139,7 @@ export function TimelineView({
               variant="primary"
               onClick={() => {
                 rememberOpener()
-                setRequestStep("none")
-                setSelectedId(null)
+                show(null)
                 setIsCreating(true)
               }}
             >
@@ -174,7 +210,7 @@ export function TimelineView({
           </div>
 
           <div className="mt-2 flex flex-col gap-3">
-            {parts.map((part) => (
+            {addRequestBlocks(parts, requests).map((part) => (
               <PartCard
                 key={part.id}
                 part={part}
@@ -193,16 +229,16 @@ export function TimelineView({
         </div>
       </div>
 
-      {isCreating && me && (
+      {isCreating && (
         <TaskCreatePanel
           parts={parts}
-          defaultMemberId={me.id}
+          defaultMemberId={meId}
           today={today}
           onCreate={createTask}
           onClose={closePanel}
         />
       )}
-      {openTask && requestStep === "requesting" && (
+      {openTask && isRequesting && (
         <RequestCreatePanel
           key={openTask.item.id}
           task={openTask.item}
@@ -215,11 +251,12 @@ export function TimelineView({
           onClose={closePanel}
         />
       )}
-      {openTask && requestStep !== "requesting" && (
+      {openTask && !isRequesting && (
         <TaskDetailPanel
           key={openTask.item.id}
           item={openTask.item}
           memberId={openTask.member.id}
+          requests={requests.filter((request) => request.taskId === openTask.item.id)}
           parts={parts}
           today={today}
           onChange={(patch) => setParts((prev) => updateItem(prev, openTask.item.id, patch))}
@@ -230,8 +267,24 @@ export function TimelineView({
             setParts((prev) => removeItem(prev, openTask.item.id))
             closePanel()
           }}
-          onRequest={() => setRequestStep("requesting")}
-          isRequestFocused={requestStep === "returned"}
+          onRequest={() => setIsRequesting(true)}
+          onOpenRequest={(id) => {
+            show(id)
+            setBackToTaskId(openTask.item.id)
+          }}
+          focused={returnFocus}
+          onClose={closePanel}
+        />
+      )}
+      {openRequest && (
+        <RequestDetailPanel
+          key={openRequest.id}
+          request={openRequest}
+          parts={parts}
+          meId={meId}
+          today={today}
+          onChange={(patch) => changeRequest(openRequest.id, patch)}
+          onOpenTask={show}
           onClose={closePanel}
         />
       )}

@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button"
 import { DateField } from "@/components/ui/date-input"
 import { FormControl, Textarea, TextInput } from "@/components/ui/field"
 import { formatWithWeekday } from "@/lib/date"
-import { defaultRequestDue, type Member, type Part, type SentRequest, type TimelineItem } from "@/lib/timeline"
+import type { TeamRequest } from "@/lib/request"
+import { defaultRequestDue, type Member, type Part, type TimelineItem } from "@/lib/timeline"
 
-export type NewRequest = Omit<SentRequest, "id" | "status">
+export type NewRequest = Pick<TeamRequest, "title" | "toPartId" | "toMemberId" | "due" | "memo">
 
 /** P-03 요청 만들기. 업무 상세의 [요청하기]로 열고, 보내거나 취소하면 그 업무로 돌아간다 */
 export function RequestCreatePanel({
@@ -52,7 +53,8 @@ export function RequestCreatePanel({
     try {
       await onSend({
         title: title.trim(),
-        to: assignee ? `${assignee.name} (${part.name})` : `${part.name} 파트`,
+        toPartId: part.id,
+        toMemberId: assignee?.id,
         due,
         memo: memo.trim(),
       })

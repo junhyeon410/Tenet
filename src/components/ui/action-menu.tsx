@@ -9,7 +9,7 @@ export function ActionMenu({
   items,
 }: {
   trigger: ReactElement
-  items: { label: string; icon: IconName; isDanger?: boolean; onSelect: () => void }[]
+  items: { label: string; icon?: IconName; isDanger?: boolean; onSelect: () => void }[]
 }) {
   return (
     <Menu.Root modal={false}>
@@ -26,7 +26,7 @@ export function ActionMenu({
                   isDanger ? "text-text-danger" : "text-text-primary"
                 )}
               >
-                <Icon name={icon} className={isDanger ? "text-icon-danger" : "text-icon-secondary"} />
+                {icon && <Icon name={icon} className={isDanger ? "text-icon-danger" : "text-icon-secondary"} />}
                 {label}
               </Menu.Item>
             ))}
