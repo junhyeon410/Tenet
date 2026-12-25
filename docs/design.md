@@ -131,7 +131,7 @@
 | `radius/sm` | 4 | 타임라인 블록 |
 | `radius/md` | 6 | 버튼, 입력창, 메뉴 항목 |
 | `radius/lg` | 8 | 카드 |
-| `radius/xl` | 12 | 모달 |
+| `radius/xl` | 12 | 모달, 상세 패널 |
 | `radius/full` | 999 | 칩, 배지, 아바타 |
 
 ## 6. Elevation

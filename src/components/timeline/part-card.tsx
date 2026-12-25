@@ -58,7 +58,7 @@ export function PartCard({
           </div>
           <div className="relative h-full flex-1" aria-live="polite">
             {DAYS.map((day) => (
-              <span key={day} style={columnStyle(day)} className="absolute inset-y-0 flex items-center justify-center">
+              <span key={day} style={columnStyle(day)} className="@container absolute inset-y-0 flex items-center justify-center">
                 <TimelineDate date={addDays(weekStart, day)} isToday={day === todayIndex} />
               </span>
             ))}
@@ -140,11 +140,11 @@ function Block({
       item.type === "request" ? "받은 요청" : "업무",
       owner,
       `${formatLong(item.start)}부터 ${formatLong(item.end)}까지`,
-      item.isDone && "완료",
+      item.status === "done" && "완료",
     ]
       .filter(Boolean)
       .join(", "),
-    isDone: item.isDone,
+    isDone: item.status === "done",
     isSelected,
     placement: item,
     onSelect,

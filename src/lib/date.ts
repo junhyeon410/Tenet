@@ -24,3 +24,6 @@ export const formatShort = (iso: string) => `${Number(iso.slice(5, 7))}/${dayOfM
 export const formatLong = (iso: string) => `${Number(iso.slice(5, 7))}월 ${dayOfMonth(iso)}일`
 
 export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"]
+
+/** 12월 9일 (수) */
+export const formatWithWeekday = (iso: string) => `${formatLong(iso)} (${WEEKDAYS[weekdayIndex(iso)]})`

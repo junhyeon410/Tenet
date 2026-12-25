@@ -42,13 +42,13 @@ Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Pretendard (n
 
 | 주소 | 화면 | 상태 |
 | --- | --- | --- |
-| `/timeline` | S-10 타임라인 | 예시 데이터로 화면만. 확인 필요 |
+| `/timeline` | S-10 타임라인 | 예시 데이터로 화면만. 업무 상세·만들기 패널(P-01) 포함, 고친 내용은 새로고침하면 사라짐. 확인 필요 |
 | `/dev/tokens` | 디자인 토큰 확인용 | |
 
 ## 폴더 구조
 
 - `src/app`: 주소마다 화면 하나
-- `src/components`: Figma 컴포넌트와 이름이 같은 부품. `ui`는 버튼 같은 기본 부품, `timeline`은 타임라인 부품
+- `src/components`: Figma 컴포넌트와 이름이 같은 부품. `ui`는 버튼 같은 기본 부품, `timeline`은 타임라인 부품, `task`는 업무 패널 부품
 - `src/lib`: 날짜와 자리 계산. `mock`은 예시 데이터
 
 ## 현재 진행
@@ -56,5 +56,5 @@ Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Pretendard (n
 1차 화면을 하나씩 Figma로 디자인하고 바로 구현하는 중입니다.
 
 - 끝난 것: 프로젝트 초기 설정(U01), Vercel 배포(U02), 디자인 토큰 코드화(U03, 2026-12-25 확정 값으로 바꿈. 확인 필요)
-- 지금: 타임라인 화면(S-10)
+- 지금: 타임라인 화면(S-10)과 업무 패널(P-01)
 - 다음: 업무 상세 패널 디자인 → 구현

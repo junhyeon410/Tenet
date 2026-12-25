@@ -1,6 +1,17 @@
-import { diffDays } from "@/lib/date"
+import { addDays, diffDays } from "@/lib/date"
 
 export type PartColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+
+export type TaskStatus = "planned" | "inProgress" | "done"
+
+/** 업무에서 다른 파트로 보낸 요청 */
+export type SentRequest = {
+  id: string
+  title: string
+  to: string
+  due: string
+  status: "requested" | "adjusting" | "accepted" | "delivered"
+}
 
 export type TimelineItem = {
   id: string
@@ -9,7 +20,10 @@ export type TimelineItem = {
   title: string
   start: string
   end: string
-  isDone?: boolean
+  /** 없으면 예정 */
+  status?: TaskStatus
+  memo?: string
+  sentRequests?: SentRequest[]
 }
 
 export type Member = { id: string; name: string; isMe?: boolean; items: TimelineItem[] }
@@ -63,4 +77,52 @@ export function layoutLanes(items: TimelineItem[], weekStart: string): PlacedIte
     else lanes.push([{ ...item, ...place }])
   }
   return lanes
+}
+
+/** 업무와 그 담당자, 파트를 같이 찾는다 */
+export function findItem(parts: Part[], id: string | null) {
+  for (const part of parts)
+    for (const member of part.members) {
+      const item = member.items.find((candidate) => candidate.id === id)
+      if (item) return { item, member, part }
+    }
+  return null
+}
+
+const mapMembers = (parts: Part[], change: (member: Member) => TimelineItem[]) =>
+  parts.map((part) => ({
+    ...part,
+    members: part.members.map((member) => ({ ...member, items: change(member) })),
+  }))
+
+export const addItem = (parts: Part[], memberId: string, item: TimelineItem) =>
+  mapMembers(parts, (member) => (member.id === memberId ? [...member.items, item] : member.items))
+
+export const removeItem = (parts: Part[], id: string) =>
+  mapMembers(parts, (member) => member.items.filter((item) => item.id !== id))
+
+export const updateItem = (parts: Part[], id: string, patch: Partial<TimelineItem>) =>
+  mapMembers(parts, (member) => member.items.map((item) => (item.id === id ? { ...item, ...patch } : item)))
+
+/** 시작이 마감보다 늦어지면 길이를 지키며 마감을 같이 옮기고, 마감이 시작보다 빠르면 하루짜리로 맞춘다 */
+export function changePeriod(
+  { start, end }: { start: string; end: string },
+  change: { start: string } | { end: string }
+) {
+  if ("end" in change) return { start: change.end < start ? change.end : start, end: change.end }
+  return {
+    start: change.start,
+    end: change.start > end ? addDays(change.start, diffDays(start, end)) : end,
+  }
+}
+
+/** "3일 · 내일 시작"처럼 기간 아래에 붙는 설명 */
+export function describePeriod({ start, end, status }: TimelineItem, today: string) {
+  const length = `${diffDays(start, end) + 1}일`
+  if (status === "done") return length
+  const toStart = diffDays(today, start)
+  const toEnd = diffDays(today, end)
+  if (toStart > 0) return `${length} · ${toStart === 1 ? "내일" : `${toStart}일 뒤`} 시작`
+  if (toEnd < 0) return `${length} · 마감 ${-toEnd}일 지남`
+  return `${length} · ${toEnd === 0 ? "오늘" : toEnd === 1 ? "내일" : `${toEnd}일 뒤`} 마감`
 }

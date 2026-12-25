@@ -21,8 +21,18 @@ export const mockParts: Part[] = [
         name: "준현",
         isMe: true,
         items: [
-          { id: "t1", type: "task", title: "홈 화면 시안 2차", start: "2026-12-07", end: "2026-12-09" },
-          { id: "t2", type: "task", title: "프로필 화면 디자인", start: "2026-12-10", end: "2026-12-12" },
+          { id: "t1", type: "task", title: "홈 화면 시안 2차", start: "2026-12-07", end: "2026-12-09", status: "inProgress" },
+          {
+            id: "t2",
+            type: "task",
+            title: "프로필 화면 디자인",
+            start: "2026-12-10",
+            end: "2026-12-12",
+            memo: "프로필 사진은 원형, 한 줄 소개는 선택",
+            sentRequests: [
+              { id: "s1", title: "프로필 항목 문구", to: "민지 (기획)", due: "2026-12-09", status: "requested" },
+            ],
+          },
           { id: "t3", type: "task", title: "디자인 QA", start: "2026-12-14", end: "2026-12-16" },
         ],
       },
@@ -30,7 +40,7 @@ export const mockParts: Part[] = [
         id: "haeun",
         name: "하은",
         items: [
-          { id: "t4", type: "task", title: "컴포넌트 정리", start: "2026-12-07", end: "2026-12-07", isDone: true },
+          { id: "t4", type: "task", title: "컴포넌트 정리", start: "2026-12-07", end: "2026-12-07", status: "done" },
           { id: "t5", type: "task", title: "온보딩 화면 디자인", start: "2026-12-08", end: "2026-12-11" },
           { id: "r1", type: "request", title: "알림 권한 화면 시안", start: "2026-12-09", end: "2026-12-12" },
         ],
@@ -55,8 +65,8 @@ export const mockParts: Part[] = [
         id: "seoyeon",
         name: "서연",
         items: [
-          { id: "t8", type: "task", title: "알림 정책 정리", start: "2026-12-07", end: "2026-12-08", isDone: true },
-          { id: "r3", type: "request", title: "로그인 에러 문구", start: "2026-12-07", end: "2026-12-08", isDone: true },
+          { id: "t8", type: "task", title: "알림 정책 정리", start: "2026-12-07", end: "2026-12-08", status: "done" },
+          { id: "r3", type: "request", title: "로그인 에러 문구", start: "2026-12-07", end: "2026-12-08", status: "done" },
           { id: "t9", type: "task", title: "QA 시나리오 작성", start: "2026-12-11", end: "2026-12-15" },
         ],
       },
@@ -71,7 +81,7 @@ export const mockParts: Part[] = [
         id: "jihoon",
         name: "지훈",
         items: [
-          { id: "t10", type: "task", title: "로그인 구현", start: "2026-12-07", end: "2026-12-07", isDone: true },
+          { id: "t10", type: "task", title: "로그인 구현", start: "2026-12-07", end: "2026-12-07", status: "done" },
           { id: "t11", type: "task", title: "푸시 알림 연동", start: "2026-12-08", end: "2026-12-09" },
           { id: "a1", type: "absence", title: "시험", start: "2026-12-10", end: "2026-12-11" },
           { id: "t12", type: "task", title: "푸시 알림 테스트", start: "2026-12-14", end: "2026-12-15" },
