@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const DAYS = [0, 1, 2, 3, 4, 5, 6]
 const ORDER = { sprint: 0, milestone: 1, part: 2 }
 
-/** 타임라인 · 월. 팀 일정과 파트마다 세운 계획만 보여 준다. 개인 업무는 주에서 본다 */
+/** 타임라인 · 월. 팀 일정과 파트마다 세운 계획만 보여 준다. 개인 업무와 요청은 주에서 본다 */
 export function MonthView({
   plans,
   parts,
