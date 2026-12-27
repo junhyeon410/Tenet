@@ -4,8 +4,11 @@ import { useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { AppShell, type ViewName } from "@/components/app-shell"
 import { Icon } from "@/components/icon"
+import { CounterLabel } from "@/components/counter-label"
 import { RequestBoard } from "@/components/board/request-board"
 import { FilterSelect } from "@/components/filter-select"
+import { NotificationPanel, type NotificationStatus } from "@/components/notification/notification-panel"
+import { PushConsentDialog } from "@/components/notification/push-consent-dialog"
 import { MonthView } from "@/components/timeline/month-view"
 import { PeriodControl } from "@/components/timeline/period-control"
 import { WeekView } from "@/components/timeline/week-view"
@@ -19,6 +22,8 @@ import { IconButton } from "@/components/ui/icon-button"
 import { Toast, type ToastContent } from "@/components/ui/toast"
 import { addDays, formatMonth, startOfMonth, startOfWeek } from "@/lib/date"
 import { mockSendRequest } from "@/lib/mock/send-request"
+import type { AppNotification } from "@/lib/notification"
+import { usePushConsent, type PushConsent } from "@/lib/push-consent"
 import {
   addRequestBlocks,
   boardMoves,
@@ -54,6 +59,9 @@ export function TimelineView({
   me: profile,
   parts: initialParts,
   requests: initialRequests,
+  notifications: initialNotifications,
+  openNotifications = null,
+  pushExample = null,
   openRequestId = null,
   plans,
   savedPeriod,
@@ -64,6 +72,11 @@ export function TimelineView({
   me: { name: string; role: string }
   parts: Part[]
   requests: TeamRequest[]
+  notifications: AppNotification[]
+  /** 처음부터 알림을 이 상태로 열어 둔다 */
+  openNotifications?: NotificationStatus | null
+  /** 알림 동의를 이 상태로 보여 준다 */
+  pushExample?: PushConsent | null
   /** 처음부터 열어 둘 요청 */
   openRequestId?: string | null
   plans: Plan[]
@@ -95,17 +108,22 @@ export function TimelineView({
   const [selectedId, setSelectedId] = useState(openRequestId)
   const [creating, setCreating] = useState<"task" | "request" | null>(null)
   const [isRequesting, setIsRequesting] = useState(false)
-  // 업무 패널에서 연 요청이면 그 업무. Esc를 누르면 여기로 돌아간다
-  const [backTo, setBackTo] = useState<string | null>(null)
-  // 업무 패널로 돌아왔을 때 포커스를 둘 곳
+  const [notifications, setNotifications] = useState(initialNotifications)
+  const [notificationStatus, setNotificationStatus] = useState<NotificationStatus>(openNotifications ?? "ready")
+  const [isNotifying, setIsNotifying] = useState(openNotifications !== null)
+  // 업무 패널이나 알림에서 연 요청이면 그곳. Esc를 누르면 여기로 돌아간다
+  const [backTo, setBackTo] = useState<{ from: "task" | "notifications"; id: string } | null>(null)
+  // 업무 패널이나 알림으로 돌아왔을 때 포커스를 둘 곳
   const [returnFocus, setReturnFocus] = useState<string>()
+  const push = usePushConsent(pushExample)
   const meId = parts.flatMap((part) => part.members).find((member) => member.isMe)?.id ?? ""
   const me = findMember(parts, meId)
   const opener = useRef<HTMLElement | null>(null)
 
   const openTask = creating ? null : findItem(parts, selectedId)
   const openRequest = creating ? undefined : requests.find((request) => request.id === selectedId)
-  const isPanelOpen = creating !== null || openTask !== null || openRequest !== undefined
+  const unreadCount = notifications.filter((notification) => !notification.isRead).length
+  const isPanelOpen = isNotifying || creating !== null || openTask !== null || openRequest !== undefined
 
   const person = findMember(parts, personId)
   const boardRequests = requests.filter(
@@ -129,6 +147,7 @@ export function TimelineView({
   const show = (id: string | null) => {
     setCreating(null)
     setIsRequesting(false)
+    setIsNotifying(false)
     setBackTo(null)
     setReturnFocus(undefined)
     setDroppedDialog(null)
@@ -149,6 +168,26 @@ export function TimelineView({
   const selectItem = (id: string) => {
     rememberOpener()
     show(selectedId === id ? null : id)
+  }
+  const toggleNotifications = () => {
+    if (isNotifying) return closePanel()
+    rememberOpener()
+    show(null)
+    setIsNotifying(true)
+  }
+  const openNotification = ({ id, requestId }: AppNotification) => {
+    setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, isRead: true } : item)))
+    show(requestId)
+    setBackTo({ from: "notifications", id })
+  }
+  const reloadNotifications = async () => {
+    setNotificationStatus("loading")
+    try {
+      await mockSendRequest()
+      setNotificationStatus("ready")
+    } catch {
+      setNotificationStatus("error")
+    }
   }
   const createTask = ({ memberId, ...task }: NewTask) => {
     const id = crypto.randomUUID()
@@ -236,9 +275,14 @@ export function TimelineView({
   // Esc는 한 단계씩 돌아간다
   const goBack = () => {
     if (openTask && isRequesting) return returnToTask("request-button")
-    if (openRequest && backTo) {
-      show(backTo)
+    if (openRequest && backTo?.from === "task") {
+      show(backTo.id)
       return setReturnFocus(openRequest.id)
+    }
+    if (openRequest && backTo?.from === "notifications") {
+      show(null)
+      setIsNotifying(true)
+      return setReturnFocus(backTo.id)
     }
     closePanel()
   }
@@ -326,6 +370,22 @@ export function TimelineView({
                   ]}
                 />
               )}
+              <div className="relative">
+                <IconButton
+                  icon="bell"
+                  label={unreadCount > 0 ? `알림, 안 읽은 알림 ${unreadCount}개` : "알림"}
+                  aria-expanded={isNotifying}
+                  onClick={toggleNotifications}
+                  className={cn("text-icon-primary", isNotifying && "bg-bg-emphasis")}
+                />
+                {unreadCount > 0 && (
+                  <CounterLabel
+                    count={unreadCount}
+                    variant="primary"
+                    className="pointer-events-none absolute -top-1 left-4"
+                  />
+                )}
+              </div>
             </div>
           </header>
 
@@ -417,6 +477,22 @@ export function TimelineView({
           )}
         </div>
 
+      {isNotifying && (
+        <NotificationPanel
+          notifications={notifications}
+          status={notificationStatus}
+          requests={requests}
+          parts={parts}
+          today={today}
+          focusedId={returnFocus}
+          pushConsent={push.consent}
+          onTurnOnPush={push.request}
+          onOpen={openNotification}
+          onReadAll={() => setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))}
+          onRetry={reloadNotifications}
+          onClose={closePanel}
+        />
+      )}
       {creating === "request" && me && (
         <RequestCreatePanel
           part={me.part}
@@ -470,7 +546,7 @@ export function TimelineView({
           onRequest={() => setIsRequesting(true)}
           onOpenRequest={(id) => {
             show(id)
-            setBackTo(openTask.item.id)
+            setBackTo({ from: "task", id: openTask.item.id })
           }}
           focused={returnFocus}
           onClose={closePanel}
@@ -488,9 +564,13 @@ export function TimelineView({
           onChange={(patch) => changeRequest(openRequest.id, patch)}
           onOpenTask={show}
           onBack={backTo ? goBack : undefined}
-          backLabel="업무로 돌아가기"
+          backLabel={backTo?.from === "task" ? "업무로 돌아가기" : "알림으로 돌아가기"}
           onClose={closePanel}
         />
+      )}
+      {/* 처음 들어왔을 때 한 번. 알림이나 요청을 바로 연 주소에서는 가리지 않는다 */}
+      {(push.consent === "waiting" || (push.consent === "ask" && !openRequestId && openNotifications === null)) && (
+        <PushConsentDialog isWaiting={push.consent === "waiting"} onAccept={push.request} onLater={push.later} />
       )}
       </div>
     </AppShell>
