@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { mockNotificationExamples, mockPushExamples } from "@/lib/mock/notifications"
 import { mockRequestExamples } from "@/lib/mock/requests"
 
-// 개발 확인용 페이지: 요청 상세(P-02)를 상태마다 바로 열어 본다
+// 개발 확인용 페이지: 요청 상세(P-02)와 알림(P-06)을 상태마다 바로 열어 본다
 export const metadata: Metadata = { title: "요청 상세 상태" }
 
 export default function RequestStatesPage() {
@@ -21,6 +22,16 @@ export default function RequestStatesPage() {
           label,
           detail: request.title,
         }))}
+      />
+      <h2 className="text-title-lg">알림 상태</h2>
+      <ExampleList
+        param="notifications"
+        examples={Object.entries(mockNotificationExamples).map(([name, { label }]) => ({ name, label }))}
+      />
+      <h2 className="text-title-lg">알림 동의</h2>
+      <ExampleList
+        param="push"
+        examples={Object.entries(mockPushExamples).map(([name, { label }]) => ({ name, label }))}
       />
     </main>
   )
