@@ -1,21 +1,20 @@
 import { useId, useState, type FormEvent } from "react"
 import { MemberSelect } from "@/components/member-select"
 import { PartChipSelect } from "@/components/request/part-chip-select"
+import { isDueReady, RequestDueField, toRequestDue, type DueChoice } from "@/components/request/request-due-field"
 import { SidePanel } from "@/components/side-panel"
 import { Banner } from "@/components/ui/banner"
 import { Button } from "@/components/ui/button"
-import { DateField } from "@/components/ui/date-input"
 import { FormControl, Textarea, TextInput } from "@/components/ui/field"
 import { formatWithWeekday } from "@/lib/date"
 import type { TeamRequest } from "@/lib/request"
 import { defaultRequestDue, type Member, type Part, type TimelineItem } from "@/lib/timeline"
 
-export type NewRequest = Pick<TeamRequest, "title" | "toPartId" | "toMemberId" | "due" | "memo">
+export type NewRequest = Pick<TeamRequest, "title" | "toPartId" | "toMemberId" | "due" | "isUrgent" | "memo">
 
-/** P-03 요청 만들기. 업무 상세의 [요청하기]로 열고, 보내거나 취소하면 그 업무로 돌아간다 */
+/** P-03 요청 만들기. 업무 상세의 [요청하기]나 [추가]로 연다. [추가]로 열면 관련 업무가 없다 */
 export function RequestCreatePanel({
-  task,
-  member,
+  source,
   part: ownPart,
   parts,
   today,
@@ -23,8 +22,9 @@ export function RequestCreatePanel({
   onCancel,
   onClose,
 }: {
-  task: TimelineItem
-  member: Member
+  /** 이 요청이 필요한 업무와 그 담당자 */
+  source?: { item: TimelineItem; member: Member }
+  /** 보내는 쪽 파트 */
   part: Part
   parts: Part[]
   today: string
@@ -34,17 +34,17 @@ export function RequestCreatePanel({
   onClose: () => void
 }) {
   const id = useId()
-  const suggested = defaultRequestDue(task, today)
+  const suggested = source ? defaultRequestDue(source.item, today) : { due: "", reason: undefined }
   const [partId, setPartId] = useState("")
   const [memberId, setMemberId] = useState("")
   const [title, setTitle] = useState("")
-  const [due, setDue] = useState(suggested.due)
+  const [due, setDue] = useState<DueChoice>({ due: suggested.due, isUrgent: false, isUndecided: false })
   const [memo, setMemo] = useState("")
   const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle")
 
   const part = parts.find((candidate) => candidate.id === partId)
   const assignee = part?.members.find((candidate) => candidate.id === memberId)
-  const canSend = part !== undefined && title.trim() !== "" && status !== "sending"
+  const canSend = part !== undefined && title.trim() !== "" && isDueReady(due) && status !== "sending"
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -55,7 +55,7 @@ export function RequestCreatePanel({
         title: title.trim(),
         toPartId: part.id,
         toMemberId: assignee?.id,
-        due,
+        ...toRequestDue(due),
         memo: memo.trim(),
       })
     } catch {
@@ -76,12 +76,14 @@ export function RequestCreatePanel({
         </>
       }
     >
-      <div className="flex flex-col gap-1 border-b pb-5">
-        <h3 className="text-title-lg">{task.title}</h3>
-        <p className="text-label-sm text-text-tertiary">
-          {formatWithWeekday(task.start)} ~ {formatWithWeekday(task.end)} · {member.name}
-        </p>
-      </div>
+      {source && (
+        <div className="flex flex-col gap-1 border-b pb-5">
+          <h3 className="text-title-lg">{source.item.title}</h3>
+          <p className="text-label-sm text-text-tertiary">
+            {formatWithWeekday(source.item.start)} ~ {formatWithWeekday(source.item.end)} · {source.member.name}
+          </p>
+        </div>
+      )}
 
       <form id={`${id}-form`} onSubmit={submit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
@@ -118,10 +120,14 @@ export function RequestCreatePanel({
             onChange={(event) => setTitle(event.target.value)}
           />
         </FormControl>
-        <FormControl label="마감일" htmlFor={`${id}-due`}>
-          <DateField id={`${id}-due`} value={due} min={today} onChange={setDue} />
-          {due === suggested.due && <p className="text-label-sm text-text-tertiary">{suggested.reason}</p>}
-        </FormControl>
+        <RequestDueField
+          id={`${id}-due`}
+          value={due}
+          initialDue={suggested.due}
+          reason={suggested.reason}
+          today={today}
+          onChange={setDue}
+        />
         <FormControl label="메모 (선택)" htmlFor={`${id}-memo`}>
           <Textarea
             id={`${id}-memo`}
@@ -137,7 +143,7 @@ export function RequestCreatePanel({
       ) : (
         part && (
           <p className="text-label-sm text-text-tertiary">
-            {assignee ? `${assignee.name} 님이` : `${part.name} 파트가`} 수락하면 타임라인에 표시돼요
+            {assignee ? `${assignee.name} 님이` : `${part.name} 파트가`} {due.isUndecided && "마감일을 정하고 "}수락하면 타임라인에 표시돼요
           </p>
         )
       )}

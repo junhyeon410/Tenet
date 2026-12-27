@@ -17,7 +17,7 @@ export function RequestNote({
     return (
       <NoteBox caption={`날짜 조정 제안 · ${nameOf(proposal.byId)}, ${proposal.at}`}>
         <p className="text-label-md">
-          {formatWithWeekday(request.due)} → {formatWithWeekday(proposal.due)}
+          {request.due ? formatWithWeekday(request.due) : "미정"} → {formatWithWeekday(proposal.due)}
         </p>
         {proposal.reason && <NoteText>{proposal.reason}</NoteText>}
       </NoteBox>

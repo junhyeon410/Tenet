@@ -11,11 +11,12 @@ type DateInputProps = {
   min?: string
   /** 비워 둘 수 있는 날짜에만. 비었을 때 보이는 글자 */
   placeholder?: string
+  isDisabled?: boolean
   onChange: (value: string) => void
 }
 
 // 보이는 글자는 우리 모양으로 그리고, 그 위에 투명한 브라우저 날짜 입력을 덮는다. 누르면 브라우저 달력이 열린다
-export function DateInput({ id, label, value, min, placeholder, onChange, className, children }: DateInputProps & { className?: string; children?: ReactNode }) {
+export function DateInput({ id, label, value, min, placeholder, isDisabled, onChange, className, children }: DateInputProps & { className?: string; children?: ReactNode }) {
   return (
     <span
       className={cn(
@@ -32,11 +33,12 @@ export function DateInput({ id, label, value, min, placeholder, onChange, classN
         aria-label={label}
         value={value}
         min={min}
+        disabled={isDisabled}
         onChange={({ target }) => {
           if (target.value ? !min || target.value >= min : placeholder) onChange(target.value)
         }}
         onClick={(event) => event.currentTarget.showPicker()}
-        className="absolute inset-0 size-full cursor-pointer opacity-0"
+        className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
       />
     </span>
   )
@@ -45,12 +47,18 @@ export function DateInput({ id, label, value, min, placeholder, onChange, classN
 // Figma "DateField"
 export function DateField(props: DateInputProps) {
   return (
-    <DateInput {...props} className={cn(fieldClassName, "h-8 gap-2 has-focus-visible:outline-offset-1")}>
-      <Icon name="calendar" className="text-icon-secondary" />
-      <span className={cn("flex-1 truncate", !props.value && "text-text-tertiary")}>
+    <DateInput {...props} 
+      className={cn(
+        fieldClassName,
+        "h-8 gap-2 has-focus-visible:outline-offset-1",
+        props.isDisabled && "border-transparent bg-bg-disabled text-text-disabled hover:bg-bg-disabled"
+      )}
+    >
+      <Icon name="calendar" className={props.isDisabled ? "text-icon-disabled" : "text-icon-secondary"} />
+      <span className={cn("flex-1 truncate", !props.value && !props.isDisabled && "text-text-tertiary")}>
         {props.value ? formatWithWeekday(props.value) : props.placeholder}
       </span>
-      <Icon name="chevron-down" className="text-icon-secondary" />
+      <Icon name="chevron-down" className={props.isDisabled ? "text-icon-disabled" : "text-icon-secondary"} />
     </DateInput>
   )
 }

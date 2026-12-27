@@ -20,13 +20,15 @@ export type Proposal = { byId: string; at: string; due: string; reason?: string 
 export type TeamRequest = {
   id: string
   title: string
-  /** 이 요청이 필요한 업무 */
-  taskId: string
+  /** 이 요청이 필요한 업무. [추가]나 타임라인에서 바로 보냈으면 없다 */
+  taskId?: string
   fromId: string
   toPartId: string
   /** 없으면 파트로 보내서 담당자가 아직 없다 */
   toMemberId?: string
-  due: string
+  /** 없으면 미정. 수락하는 사람이 정해야 해서, 수락한 요청에는 항상 있다 */
+  due?: string
+  isUrgent?: boolean
   memo?: string
   status: RequestStatus
   sentAt: string
@@ -74,7 +76,7 @@ export function receiverLabel(parts: Part[], request: TeamRequest) {
 export function addRequestBlocks(parts: Part[], requests: TeamRequest[]): Part[] {
   const blocksOf = (memberId: string) =>
     requests.flatMap<TimelineItem>(({ id, title, status, acceptedOn, due, toMemberId }) =>
-      toMemberId === memberId && acceptedOn
+      toMemberId === memberId && acceptedOn && due
         ? [
             {
               id,
@@ -129,7 +131,20 @@ export function waitingFor({ status, proposal, fromId, toMemberId }: TeamRequest
 }
 
 export const isOverdue = ({ status, due }: TeamRequest, today: string) =>
-  due < today && status !== "confirmed" && status !== "declined"
+  due !== undefined && due < today && status !== "confirmed" && status !== "declined"
+
+/** 내가 답해야 넘어가는 요청. 보드 메뉴의 숫자가 된다. 수락하고 하는 중인 일은 세지 않는다 */
+export function needsMyAnswer(request: TeamRequest, me: { member: Member; part: Part } | null) {
+  const { status, proposal, toPartId } = request
+  if (!me || (!proposal && status !== "requested" && status !== "delivered")) return false
+  const personId = waitingFor(request)
+  return personId ? personId === me.member.id : toPartId === me.part.id
+}
+
+/** 보드의 열 안 순서. 요청됨에서는 긴급이 먼저, 나머지는 마감이 빠른 순서, 미정은 맨 뒤 */
+export const compareCards = (a: TeamRequest, b: TeamRequest) =>
+  (a.status === "requested" ? Number(b.isUrgent ?? false) - Number(a.isUrgent ?? false) : 0) ||
+  (a.due ?? "9999").localeCompare(b.due ?? "9999")
 
 /** 보드의 요청 열. 거절된 요청은 보드에 없다 */
 export type BoardStage = "requested" | "accepted" | "delivered" | "confirmed"
@@ -156,7 +171,7 @@ export const acceptProposal = (request: TeamRequest, due: string, today: string)
 /** 카드를 다른 열에 놓았을 때 할 일. 바로 바뀌거나(patch), 내용을 써야 해서 창을 연다(dialog) */
 export type BoardMove = { label: string } & (
   | { patch: Partial<TeamRequest>; /** 옮긴 뒤 알림에 쓰는 글 */ done: string }
-  | { dialog: "deliver" | "revise" }
+  | { dialog: "deliver" | "revise" | "due" }
 )
 
 /**
@@ -172,6 +187,7 @@ export function boardMoves(
   const role = roleOf(request, me)
   if (!me || role === "other") return {}
   if (status === "requested") {
+    if (!proposal && role === "receiver" && !request.due) return { accepted: { label: "마감일 정하기", dialog: "due" } }
     if (!proposal)
       return role === "receiver"
         ? {

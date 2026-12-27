@@ -7,16 +7,18 @@ import { cn } from "@/lib/utils"
 export function ActionMenu({
   trigger,
   items,
+  className,
 }: {
   trigger: ReactElement
   items: { label: string; icon?: IconName; isDanger?: boolean; onSelect: () => void }[]
+  className?: string
 }) {
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger render={trigger} />
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={4} className="z-20">
-          <Menu.Popup className="w-60 rounded-lg border border-border-subtle bg-bg-elevated p-1 shadow-floating outline-none">
+          <Menu.Popup className={cn("w-60 rounded-lg border border-border-subtle bg-bg-elevated p-1 shadow-floating outline-none", className)}>
             {items.map(({ label, icon, isDanger, onSelect }) => (
               <Menu.Item
                 key={label}

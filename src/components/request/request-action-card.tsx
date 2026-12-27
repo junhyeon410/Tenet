@@ -6,10 +6,13 @@ import { cn } from "@/lib/utils"
 export function RequestActionCard({
   title,
   description,
+  field,
   children,
 }: {
   title: string
   description?: string
+  /** 버튼을 누르기 전에 채울 칸 */
+  field?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -21,6 +24,7 @@ export function RequestActionCard({
         <p className="text-label-md">{title}</p>
         {description && <p className="text-label-sm text-text-tertiary">{description}</p>}
       </div>
+      {field}
       <div className="flex gap-2">{children}</div>
     </section>
   )
@@ -36,6 +40,7 @@ export function ActionButton({ variant, className, ...props }: React.ComponentPr
         "min-w-0 flex-1 px-2",
         variant !== "primary" &&
           "border-border-strong bg-bg-emphasis hover:bg-bg-segment-selected active:bg-bg-control-pressed",
+        "disabled:border-transparent disabled:bg-bg-disabled",
         className
       )}
       {...props}

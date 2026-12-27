@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { PropertyRow } from "@/components/property-row"
 import { ActionButton, RequestActionCard } from "@/components/request/request-action-card"
-import { AdjustDialog, DeliverDialog, ReasonDialog } from "@/components/request/request-dialogs"
+import { AdjustDialog, DeliverDialog, DueDialog, ReasonDialog } from "@/components/request/request-dialogs"
 import { Composer } from "@/components/request/composer"
 import { RequestFlowBar } from "@/components/request/request-flow-bar"
 import { RequestNote } from "@/components/request/request-note"
@@ -9,12 +9,15 @@ import { RequestThread } from "@/components/request/request-thread"
 import { SidePanel } from "@/components/side-panel"
 import { ActionMenu } from "@/components/ui/action-menu"
 import { Banner } from "@/components/ui/banner"
+import { DateField } from "@/components/ui/date-input"
 import { IconButton } from "@/components/ui/icon-button"
-import { formatLong, formatWithWeekday } from "@/lib/date"
+import { UrgentChip } from "@/components/ui/urgent-chip"
+import { describeFromToday, formatLong, formatWithWeekday } from "@/lib/date"
 import { NOT_READY } from "@/lib/not-ready"
 import {
   acceptProposal,
   describeDue,
+  describeDueFromTask,
   findMember,
   personLabel,
   receiverLabel,
@@ -26,7 +29,7 @@ import { findItem, type Part } from "@/lib/timeline"
 const PANEL_TITLE = { sender: "보낸 요청", receiver: "받은 요청", other: "요청" }
 const NOW = "방금"
 
-export type DialogName = "adjust" | "decline" | "deliver" | "revise"
+export type DialogName = "adjust" | "decline" | "deliver" | "revise" | "due"
 
 /** P-02 요청 상세. 보낸 쪽과 받는 쪽이 같은 화면을 보고, 지금 할 일이 있는 쪽에만 버튼 카드가 보인다 */
 export function RequestDetailPanel({
@@ -56,13 +59,15 @@ export function RequestDetailPanel({
   onClose: () => void
 }) {
   const [dialog, setDialog] = useState(initialDialog)
+  // 마감일이 미정인 요청을 수락하려고 고른 날짜
+  const [pickedDue, setPickedDue] = useState("")
   const [hasFailed, setHasFailed] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const dialogOpener = useRef<HTMLElement | null>(null)
 
   const { status, proposal } = request
   const role = roleOf(request, findMember(parts, meId))
-  const task = findItem(parts, request.taskId)
+  const task = request.taskId ? findItem(parts, request.taskId) : null
   const receiver = findMember(parts, request.toMemberId)
   const myPart = findMember(parts, meId)?.part
   const nameOf = (id: string | undefined) => findMember(parts, id)?.member.name ?? "나간 팀원"
@@ -126,9 +131,12 @@ export function RequestDetailPanel({
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
-          <h3 ref={heading} tabIndex={-1} className="text-title-lg wrap-anywhere outline-none">
-            {request.title}
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 ref={heading} tabIndex={-1} className="text-title-lg wrap-anywhere outline-none">
+              {request.title}
+            </h3>
+            {request.isUrgent && <UrgentChip />}
+          </div>
           <p className="text-label-sm text-text-tertiary">
             {personLabel(parts, request.fromId)} → {receiverLabel(parts, request)}
           </p>
@@ -147,12 +155,14 @@ export function RequestDetailPanel({
               ? `${request.confirmedAt} 확인 완료`
               : status === "declined"
                 ? undefined
-                : describeDue(request.due, today)
+                : request.due
+                  ? describeDue(request.due, today)
+                  : "수락할 때 정함"
           }
         >
-          {formatWithWeekday(request.due)}
+          {request.due ? formatWithWeekday(request.due) : "미정"}
         </PropertyRow>
-        <PropertyRow
+        {request.taskId && <PropertyRow
           label="관련 업무"
           note={task ? `${task.member.isMe ? "나" : task.member.name} · ${formatWithWeekday(task.item.start)} 시작` : undefined}
         >
@@ -167,7 +177,7 @@ export function RequestDetailPanel({
           ) : (
             <span className="text-text-tertiary">삭제된 업무</span>
           )}
-        </PropertyRow>
+        </PropertyRow>}
         {!request.toMemberId && <PropertyRow label="담당자">미정</PropertyRow>}
         {request.memo && <PropertyRow label="메모">{request.memo}</PropertyRow>}
       </div>
@@ -231,24 +241,39 @@ export function RequestDetailPanel({
 
     // 내가 제안한 날짜의 답을 기다리는 동안에도 일은 이어서 할 수 있다
     const adjustButton = !proposal && <ActionButton onClick={openAdjust}>날짜 조정</ActionButton>
-    const accept = { status: "accepted", acceptedOn: today } as const
+    const due = request.due ?? pickedDue
+    const accept = { status: "accepted", acceptedOn: today, due } as const
+    // 미정이면 날짜를 고르기 전에는 수락할 수 없다
+    const dueField = !request.due && (
+      <div className="flex flex-col gap-2">
+        <DateField label="마감일" value={pickedDue} min={today} placeholder="날짜 선택" onChange={setPickedDue} />
+        {pickedDue && <p className="text-label-sm text-text-tertiary">{describePicked(pickedDue)}</p>}
+      </div>
+    )
 
     if (status === "requested") {
       if (proposal) return null
       if (request.toMemberId)
         return (
-          <RequestActionCard title="수락 여부를 정해 주세요">
-            <ActionButton variant="primary" onClick={() => act(accept)}>
+          <RequestActionCard
+            title={request.due ? "수락 여부를 정해 주세요" : "마감일을 정하면 수락할 수 있어요"}
+            field={dueField}
+          >
+            <ActionButton variant="primary" disabled={!due} onClick={() => act(accept)}>
               수락
             </ActionButton>
-            {adjustButton}
+            {request.due && adjustButton}
             <ActionButton onClick={() => openDialog("decline")}>거절</ActionButton>
           </RequestActionCard>
         )
       const others = myPart?.members.filter((member) => member.id !== meId) ?? []
       return (
-        <RequestActionCard title="담당할 사람을 정해 주세요" description="내가 맡으면 바로 수락돼요">
-          <ActionButton variant="primary" onClick={() => act({ ...accept, toMemberId: meId })}>
+        <RequestActionCard
+          title="담당할 사람을 정해 주세요"
+          description={request.due ? "내가 맡으면 바로 수락돼요" : "마감일을 정하면 내가 맡을 수 있어요"}
+          field={dueField}
+        >
+          <ActionButton variant="primary" disabled={!due} onClick={() => act({ ...accept, toMemberId: meId })}>
             내가 맡기
           </ActionButton>
           {others.length > 0 && (
@@ -270,7 +295,7 @@ export function RequestDetailPanel({
           title={
             status === "revising"
               ? "수정한 것을 다시 전달해 주세요"
-              : `${formatWithWeekday(request.due)}까지 전달해 주세요`
+              : `${formatWithWeekday(due)}까지 전달해 주세요`
           }
         >
           <ActionButton variant="primary" onClick={() => openDialog("deliver")}>
@@ -282,8 +307,21 @@ export function RequestDetailPanel({
     return null
   }
 
+  function describePicked(due: string) {
+    return task ? describeDueFromTask(due, task.item.start) : describeFromToday(due, today)
+  }
+
   function renderDialog() {
     switch (dialog) {
+      case "due":
+        return (
+          <DueDialog
+            {...dialogProps}
+            taskStart={task?.item.start}
+            today={today}
+            onSubmit={(due) => save({ status: "accepted", acceptedOn: today, due, toMemberId: meId })}
+          />
+        )
       case "adjust":
         return (
           <AdjustDialog

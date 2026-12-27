@@ -6,7 +6,7 @@ import { DateField } from "@/components/ui/date-input"
 import { Dialog } from "@/components/ui/dialog"
 import { FormControl, Textarea, TextInput } from "@/components/ui/field"
 import { IconButton } from "@/components/ui/icon-button"
-import { formatWithWeekday } from "@/lib/date"
+import { describeFromToday, formatWithWeekday } from "@/lib/date"
 import { describeDueFromTask, toWebLink, type TeamRequest } from "@/lib/request"
 
 type DialogProps<Value> = {
@@ -81,7 +81,7 @@ export function AdjustDialog({
   ...props
 }: DialogProps<{ due: string; reason?: string }> & { request: TeamRequest; taskStart?: string; today: string }) {
   // 제안을 받고 다시 제안할 때는 받은 날짜에서 시작한다
-  const initialDue = request.proposal?.due ?? request.due
+  const initialDue = request.proposal?.due ?? request.due ?? ""
   const [due, setDue] = useState(initialDue)
   const [reason, setReason] = useState("")
 
@@ -97,7 +97,7 @@ export function AdjustDialog({
         <>
           <div className="flex flex-col gap-2">
             <p className="text-label-md text-text-secondary">현재 마감일</p>
-            <p className="text-body-md">{formatWithWeekday(request.due)}</p>
+            <p className="text-body-md">{request.due ? formatWithWeekday(request.due) : "미정"}</p>
           </div>
           <FormControl label="새 마감일" htmlFor={`${id}-due`}>
             <DateField id={`${id}-due`} value={due} min={today} onChange={setDue} />
@@ -114,6 +114,30 @@ export function AdjustDialog({
             />
           </FormControl>
         </>
+      )}
+    </RequestDialog>
+  )
+}
+
+/** 마감일이 미정인 요청을 수락하기 전에 날짜를 정한다. 보드에서 [수락]에 놓았을 때 뜬다 */
+export function DueDialog({
+  taskStart,
+  today,
+  onSubmit,
+  ...props
+}: DialogProps<string> & { taskStart?: string; today: string }) {
+  const [due, setDue] = useState("")
+  return (
+    <RequestDialog {...props} title="마감일 정하기" submitLabel="수락" canSubmit={due !== ""} onSubmit={() => onSubmit(due)}>
+      {(id) => (
+        <FormControl label="마감일" htmlFor={`${id}-due`}>
+          <DateField id={`${id}-due`} value={due} min={today} placeholder="날짜 선택" onChange={setDue} />
+          {due && (
+            <p className="text-label-sm text-text-tertiary">
+              {taskStart ? describeDueFromTask(due, taskStart) : describeFromToday(due, today)}
+            </p>
+          )}
+        </FormControl>
       )}
     </RequestDialog>
   )

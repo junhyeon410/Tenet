@@ -39,7 +39,7 @@ export function SentRequestItem({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-label-md text-text-primary">{request.title}</span>
         <span className="truncate text-label-sm text-text-tertiary">
-          {receiverLabel(parts, request)} · {formatShort(request.due)} 마감
+          {receiverLabel(parts, request)} · {request.due ? `${formatShort(request.due)} 마감` : "마감일 미정"}
         </span>
       </span>
       <span className={cn("shrink-0 rounded-full px-1.5 py-0.5 text-label-sm-strong", status.className)}>

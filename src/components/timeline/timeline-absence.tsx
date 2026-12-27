@@ -7,8 +7,9 @@ export function TimelineAbsence({ reason, placement }: { reason: string; placeme
   const id = useId()
   return (
     <div
+      data-block
       style={blockPosition(placement)}
-      className="absolute inset-y-0 overflow-hidden rounded-sm bg-bg-muted p-1"
+      className="absolute inset-y-0 cursor-default overflow-hidden rounded-sm bg-bg-muted p-1"
     >
       <svg aria-hidden="true" className="absolute inset-0 size-full text-border-default">
         <pattern id={id} width={12} height={12} patternUnits="userSpaceOnUse">

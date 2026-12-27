@@ -1,4 +1,4 @@
-import type { Part, Sprint } from "@/lib/timeline"
+import type { Part, Plan } from "@/lib/timeline"
 
 // ⚠️ 전부 예시 데이터(mock). DB를 연결하면 이 파일을 지운다.
 // 이름과 업무는 Figma 타임라인 시안과 같다. 아바타는 사진 없이 이름 첫 글자로 통일했다(12/26 준현).
@@ -8,7 +8,20 @@ export const MOCK_TODAY = "2026-12-09"
 
 export const mockTeam = { name: "SOPT 앱잼 · 팀 Tenet", initial: "S" }
 export const mockMe = { name: "준현", role: "디자인 · 파트장" }
-export const mockSprint: Sprint = { name: "1차 스프린트", start: "2026-12-07", end: "2026-12-18" }
+/** 지금 시각(오전 11:24)도 시안에 맞춰 고정했다. 자정부터 센 분 */
+export const MOCK_NOW = 684
+
+export const mockPlans: Plan[] = [
+  { id: "p1", kind: "sprint", title: "1차 스프린트", start: "2026-12-07", end: "2026-12-18" },
+  { id: "p2", kind: "sprint", title: "2차 스프린트", start: "2026-12-21", end: "2026-12-31" },
+  { id: "p3", kind: "milestone", title: "중간 발표", start: "2026-12-18", end: "2026-12-18" },
+  { id: "p4", kind: "milestone", title: "최종 제출", start: "2026-12-30", end: "2026-12-30" },
+  { id: "p5", kind: "part", partId: "plan", title: "기능 정책 확정", start: "2026-12-07", end: "2026-12-11" },
+  { id: "p6", kind: "part", partId: "design", title: "핵심 화면 디자인", start: "2026-12-07", end: "2026-12-16" },
+  { id: "p7", kind: "part", partId: "server", title: "API 1차", start: "2026-12-08", end: "2026-12-18" },
+  { id: "p8", kind: "part", partId: "design", title: "QA 반영", start: "2026-12-21", end: "2026-12-24" },
+  { id: "p9", kind: "part", partId: "ios", title: "버그 수정, 스토어 제출", start: "2026-12-21", end: "2026-12-29" },
+]
 
 export const mockParts: Part[] = [
   {

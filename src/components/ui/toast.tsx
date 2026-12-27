@@ -13,7 +13,7 @@ export type ToastContent = {
 }
 
 // Figma "Toast". 본문 아래 가운데에 잠깐 떴다 사라진다. 실패를 알리는 것은 닫을 때까지 남는다
-export function Toast({ tone = "default", message, action, onClose }: ToastContent & { onClose: () => void }) {
+export function Toast({ tone = "default", message, action, className, onClose }: ToastContent & { className?: string; onClose: () => void }) {
   const [isHeld, setIsHeld] = useState(false)
   const isDanger = tone === "danger"
 
@@ -32,7 +32,10 @@ export function Toast({ tone = "default", message, action, onClose }: ToastConte
       onMouseLeave={() => setIsHeld(false)}
       onFocus={() => setIsHeld(true)}
       onBlur={() => setIsHeld(false)}
-      className="absolute bottom-6 left-1/2 z-20 flex h-12 -translate-x-1/2 items-center gap-3 rounded-md bg-bg-emphasis pr-2 pl-4 whitespace-nowrap shadow-floating"
+      className={cn(
+        "absolute bottom-6 left-1/2 z-20 flex h-12 -translate-x-1/2 items-center gap-3 rounded-md bg-bg-emphasis pr-2 pl-4 whitespace-nowrap shadow-floating",
+        className
+      )}
     >
       <Icon name={isDanger ? "alert" : "success"} className={cn(isDanger && "text-icon-danger")} />
       <p className="text-body-md">{message}</p>

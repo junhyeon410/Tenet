@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { BoardRequestCard } from "@/components/board/board-request-card"
-import { BOARD_STAGES, stageOf, type BoardMove, type BoardStage, type TeamRequest } from "@/lib/request"
+import { BOARD_STAGES, compareCards, stageOf, type BoardMove, type BoardStage, type TeamRequest } from "@/lib/request"
 import type { Part } from "@/lib/timeline"
 import { cn } from "@/lib/utils"
 
@@ -42,7 +42,7 @@ export function RequestBoard({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-1">
         <p className="text-title-sm">주고받는 요청이 없어요</p>
-        <p className="text-body-md text-text-tertiary">업무를 열고 [요청하기]를 누르면 여기에 모여요</p>
+        <p className="text-body-md text-text-tertiary">[추가]로 요청을 보내면 여기에 모여요</p>
       </div>
     )
 
@@ -52,7 +52,7 @@ export function RequestBoard({
         {BOARD_STAGES.map(({ id, title }) => {
           const cards = requests
             .filter((request) => stageOf(request) === id)
-            .sort((a, b) => a.due.localeCompare(b.due))
+            .sort(compareCards)
           const move = moves[id]
           const isOver = move !== undefined && overStage === id
           const isBlocked = dragging !== undefined && !move && stageOf(dragging) !== id

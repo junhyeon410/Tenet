@@ -128,6 +128,11 @@ const acceptedIcon: TeamRequest = { ...appIcon, status: "accepted", acceptedOn: 
 export const mockRequestExamples: Record<string, { label: string; request: TeamRequest }> = {
   "received-requested": { label: "받은 요청 · 요청됨", request: appIcon },
   "received-part": { label: "받은 요청 · 파트로 받음", request: splashImage },
+  "received-undecided": { label: "받은 요청 · 마감일 미정", request: { ...appIcon, due: undefined } },
+  "received-urgent": {
+    label: "받은 요청 · 긴급",
+    request: { ...appIcon, due: "2026-12-09", isUrgent: true, sentAt: "오늘 오전 11:05" },
+  },
   "received-accepted": {
     label: "받은 요청 · 수락",
     request: {

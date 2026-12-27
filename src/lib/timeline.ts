@@ -18,7 +18,33 @@ export type TimelineItem = {
 
 export type Member = { id: string; name: string; isMe?: boolean; items: TimelineItem[] }
 export type Part = { id: string; name: string; color: PartColor; members: Member[] }
-export type Sprint = { name: string; start: string; end: string }
+/** 월에서 세우는 계획. 스프린트와 마일스톤은 팀 전체, part는 파트 하나의 것이고 partId가 있다 */
+export type Plan = {
+  id: string
+  kind: "sprint" | "milestone" | "part"
+  partId?: string
+  title: string
+  start: string
+  end: string
+}
+
+/** 타임라인을 보는 폭. 월은 팀과 파트의 계획, 주는 사람마다 할 일, 일은 오늘의 시간 */
+export type Period = "day" | "week" | "month"
+
+export const PERIODS: { id: Period; label: string }[] = [
+  { id: "day", label: "일" },
+  { id: "week", label: "주" },
+  { id: "month", label: "월" },
+]
+
+/** 마지막에 본 폭을 기억하는 쿠키 이름. 서버가 읽어서 처음부터 그 화면으로 그린다 */
+export const PERIOD_COOKIE = "tenet-period"
+
+export const toPeriod = (value: unknown) => PERIODS.find(({ id }) => id === value)?.id
+
+export function rememberPeriod(period: Period) {
+  document.cookie = `${PERIOD_COOKIE}=${period}; path=/; max-age=31536000; samesite=lax`
+}
 
 // 하루 칸 너비의 비율. 1440 화면에서 평일 148px, 주말 86px
 const DAY_WEIGHTS = [148, 148, 148, 148, 148, 86, 86]
@@ -27,6 +53,12 @@ const TOTAL = DAY_WEIGHTS.reduce((sum, weight) => sum + weight, 0)
 /** 한 주에서 day번째 날이 시작하는 위치(%). 7이면 오른쪽 끝 */
 export const dayOffset = (day: number) =>
   (DAY_WEIGHTS.slice(0, day).reduce((sum, weight) => sum + weight, 0) / TOTAL) * 100
+
+/** 한 주의 가로 위치(%)가 몇 번째 날인지. 밖으로 나가면 끝 날로 맞춘다 */
+export function dayAt(percent: number) {
+  const day = DAY_WEIGHTS.findIndex((_, index) => percent < dayOffset(index + 1))
+  return day < 0 ? 6 : day
+}
 
 export type Placement = {
   left: number
@@ -48,14 +80,16 @@ export function placeInWeek(item: { start: string; end: string }, weekStart: str
   }
 }
 
-export type PlacedItem = TimelineItem & Placement
-
-/** 겹치는 일은 아래 줄로 내린다. 업무를 먼저, 요청을 그 아래에 둔다 */
-export function layoutLanes(items: TimelineItem[], weekStart: string): PlacedItem[][] {
-  const lanes: PlacedItem[][] = []
+/** 겹치는 일은 아래 줄로 내린다. 업무를 먼저, 요청을 그 아래에, 지금 그리고 있는 칸을 맨 뒤에 둔다 */
+export function layoutLanes<Item extends { type?: string; start: string; end: string }>(
+  items: Item[],
+  weekStart: string
+): (Item & Placement)[][] {
+  const order = { request: 1, draft: 2 } as Record<string, number>
+  const rank = ({ type = "" }: Item) => order[type] ?? 0
+  const lanes: (Item & Placement)[][] = []
   const sorted = [...items].sort(
-    (a, b) =>
-      Number(a.type === "request") - Number(b.type === "request") || a.start.localeCompare(b.start)
+    (a, b) => rank(a) - rank(b) || a.start.localeCompare(b.start)
   )
   for (const item of sorted) {
     const place = placeInWeek(item, weekStart)

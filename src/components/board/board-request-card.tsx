@@ -1,5 +1,6 @@
 import { MemberAvatar } from "@/components/member-avatar"
 import { partColor } from "@/components/timeline/part-color"
+import { UrgentChip } from "@/components/ui/urgent-chip"
 import { diffDays, formatShort } from "@/lib/date"
 import { findMember, isOverdue, waitingFor, type TeamRequest } from "@/lib/request"
 import type { Part } from "@/lib/timeline"
@@ -52,8 +53,8 @@ export function BoardRequestCard({
       ? "수정 요청 받음"
       : null
   const dueText = [
-    formatShort(due),
-    isLate ? `${diffDays(due, today)}일 지남` : !isDone && due === today ? "오늘" : null,
+    due ? formatShort(due) : "마감일 미정",
+    due && isLate ? `${diffDays(due, today)}일 지남` : !isDone && due === today ? "오늘" : null,
   ]
     .filter(Boolean)
     .join(" · ")
@@ -69,7 +70,7 @@ export function BoardRequestCard({
       role="button"
       tabIndex={0}
       aria-pressed={isSelected}
-      aria-label={[`${title}, ${from?.name}에서 ${to?.name} 파트로 보낸 요청`, note, waiting, `마감 ${dueText}`]
+      aria-label={[request.isUrgent && "긴급", `${title}, ${from?.name}에서 ${to?.name} 파트로 보낸 요청`, note, waiting, due ? `마감 ${dueText}` : dueText]
         .filter(Boolean)
         .join(", ")}
       title={waiting ?? undefined}
@@ -96,6 +97,11 @@ export function BoardRequestCard({
       <div className="flex flex-col gap-2 p-3">
         <div className={cn("flex items-center gap-1 text-label-sm text-text-tertiary", isDone && "opacity-60")}>
           {from && <PartChip part={from} />}→{to && <PartChip part={to} />}
+          {request.isUrgent && (
+            <span className="ml-auto">
+              <UrgentChip />
+            </span>
+          )}
         </div>
         <div className="flex flex-col gap-0.5">
           <p className={cn("line-clamp-2 text-label-md wrap-anywhere", isDone && "text-text-secondary")}>{title}</p>

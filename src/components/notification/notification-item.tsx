@@ -1,5 +1,6 @@
 import { Icon } from "@/components/icon"
 import { MemberAvatar } from "@/components/member-avatar"
+import { UrgentChip } from "@/components/ui/urgent-chip"
 import { cn } from "@/lib/utils"
 
 /** Figma "NotificationItem". 안 읽은 알림은 점과 밝은 글자로 구분한다 */
@@ -10,6 +11,7 @@ export function NotificationItem({
   detail,
   time,
   isRead,
+  isUrgent,
   onOpen,
 }: {
   id: string
@@ -19,6 +21,7 @@ export function NotificationItem({
   detail: string
   time: string
   isRead: boolean
+  isUrgent?: boolean
   onOpen: () => void
 }) {
   return (
@@ -36,7 +39,14 @@ export function NotificationItem({
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={cn("text-label-md wrap-anywhere", isRead && "text-text-secondary")}>{message}</span>
+        <span className={cn("text-label-md wrap-anywhere", isRead && "text-text-secondary")}>
+          {isUrgent && (
+            <span className="mr-1.5">
+              <UrgentChip />
+            </span>
+          )}
+          {message}
+        </span>
         <span className={cn("truncate text-label-sm", isRead ? "text-text-tertiary" : "text-text-secondary")}>
           {detail}
         </span>

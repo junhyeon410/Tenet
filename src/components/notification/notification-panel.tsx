@@ -163,6 +163,7 @@ export function NotificationPanel({
                       detail={[request?.title, item.note].filter(Boolean).join(" · ")}
                       time={item.time}
                       isRead={item.isRead}
+                      isUrgent={item.kind === "requested" && request?.isUrgent}
                       onOpen={() => onOpen(item)}
                     />
                   </li>

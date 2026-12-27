@@ -1,35 +1,40 @@
 import { useId } from "react"
-import { TimelineAbsence } from "@/components/timeline/timeline-absence"
+import { MemberRow, type WeekDraft } from "@/components/timeline/member-row"
 import { TimelineDate } from "@/components/timeline/timeline-date"
 import { TimelineIconButton } from "@/components/timeline/timeline-icon-button"
-import { TimelineMember } from "@/components/timeline/timeline-member"
 import { TimelinePartHeader } from "@/components/timeline/timeline-part-header"
-import { TimelineRequestBlock } from "@/components/timeline/timeline-request-block"
-import { TimelineTaskBlock } from "@/components/timeline/timeline-task-block"
-import { addDays, diffDays, formatLong } from "@/lib/date"
-import { dayOffset, layoutLanes, type Part, type PlacedItem } from "@/lib/timeline"
+import { TimelinePlanBar } from "@/components/timeline/timeline-plan-bar"
+import { addDays, diffDays } from "@/lib/date"
+import { dayOffset, layoutLanes, type Part, type Plan } from "@/lib/timeline"
 import { cn } from "@/lib/utils"
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6]
 
-/** 파트 하나의 카드: 날짜 줄, 파트 이름 줄, 사람마다 한 줄 */
+/** 파트 하나의 카드: 날짜 줄, 파트 이름과 월에서 세운 계획, 사람마다 한 줄 */
 export function PartCard({
   part,
+  plans,
   weekStart,
   today,
   isOpen,
+  draft,
   selectedId,
   onToggle,
   onMove,
+  onDraw,
   onSelect,
 }: {
   part: Part
+  /** 이 파트가 월에서 세운 계획 */
+  plans: Plan[]
   weekStart: string
   today: string
   isOpen: boolean
+  draft: WeekDraft | null
   selectedId: string | null
   onToggle: () => void
   onMove: (weeks: number) => void
+  onDraw: (memberId: string, period: { start: string; end: string }) => void
   onSelect: (id: string) => void
 }) {
   const bodyId = useId()
@@ -66,7 +71,23 @@ export function PartCard({
         </div>
       )}
 
-      <div className={cn("flex items-center pl-3", isOpen ? "h-7 border-t bg-bg-muted" : "h-11")}>{header}</div>
+      <div className={cn("flex", isOpen ? "min-h-7 border-t bg-bg-muted" : "h-11 items-center")}>
+        <div className={cn("flex shrink-0 items-center pl-3", isOpen && "h-7 w-42")}>{header}</div>
+        {isOpen && (
+          // 오늘 선이 계획 글자를 가리지 않게 위에 둔다
+          <div className="relative z-1 flex flex-1 flex-col gap-0.5 py-0.5">
+            {layoutLanes(plans, weekStart).map((lane, index) => (
+              <div key={index} className="relative h-6">
+                {lane.map((plan) => (
+                  <TimelinePlanBar key={plan.id} placement={plan}>
+                    {plan.title}
+                  </TimelinePlanBar>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div id={bodyId} hidden={!isOpen} className="relative">
         <div aria-hidden="true" className="absolute inset-y-0 right-0 left-42">
@@ -86,32 +107,18 @@ export function PartCard({
             />
           </div>
         )}
-        {part.members.map((member) => {
-          const lanes = layoutLanes(member.items, weekStart)
-          return (
-            <div key={member.id} role="group" aria-label={member.name} className="relative flex min-h-11 before:absolute before:inset-x-0 before:top-0 before:border-t before:border-border-subtle">
-              <div className="flex h-11 w-42 shrink-0 items-center pl-3">
-                <TimelineMember name={member.name} isMe={member.isMe} />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-1 py-2">
-                {lanes.map((lane, index) => (
-                  <div key={index} className="relative h-7">
-                    {lane.map((item) => (
-                      <Block
-                        key={item.id}
-                        item={item}
-                        part={part}
-                        owner={member.name}
-                        isSelected={selectedId === item.id}
-                        onSelect={() => onSelect(item.id)}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )
-        })}
+        {part.members.map((member) => (
+          <MemberRow
+            key={member.id}
+            member={member}
+            part={part}
+            weekStart={weekStart}
+            draft={draft?.memberId === member.id ? draft : null}
+            selectedId={selectedId}
+            onDraw={(period) => onDraw(member.id, period)}
+            onSelect={onSelect}
+          />
+        ))}
       </div>
       <span className="pointer-events-none absolute inset-0 rounded-lg border border-border-default" />
     </section>
@@ -119,40 +126,3 @@ export function PartCard({
 }
 
 const columnStyle = (day: number) => ({ left: `${dayOffset(day)}%`, right: `${100 - dayOffset(day + 1)}%` })
-
-function Block({
-  item,
-  part,
-  owner,
-  isSelected,
-  onSelect,
-}: {
-  item: PlacedItem
-  part: Part
-  owner: string
-  isSelected: boolean
-  onSelect: () => void
-}) {
-  if (item.type === "absence") return <TimelineAbsence reason={item.title} placement={item} />
-  const props = {
-    title: item.title,
-    description: [
-      item.type === "request" ? "받은 요청" : "업무",
-      owner,
-      `${formatLong(item.start)}부터 ${formatLong(item.end)}까지`,
-      item.status === "inProgress" && "진행 중",
-      item.status === "done" && "완료",
-    ]
-      .filter(Boolean)
-      .join(", "),
-    status: item.status,
-    isSelected,
-    placement: item,
-    onSelect,
-  }
-  return item.type === "request" ? (
-    <TimelineRequestBlock {...props} />
-  ) : (
-    <TimelineTaskBlock {...props} color={part.color} />
-  )
-}

@@ -12,7 +12,11 @@ export function blockPosition({ left, right, startsBefore, endsAfter }: Placemen
   }
 }
 
+/** 블록의 HTML id 앞부분. 만든 뒤 포커스를 옮길 때 찾는다 */
+export const BLOCK_ID = "block-"
+
 export type BlockProps = {
+  id?: string
   title: string
   /** 화면을 읽어 주는 프로그램용 설명 (종류, 담당자, 기간, 상태) */
   description: string
@@ -24,6 +28,7 @@ export type BlockProps = {
 
 /** 업무 블록과 요청 블록이 같이 쓰는 틀: 자리, 왼쪽 막대, 완료 표시, 포커스 */
 export function BlockFrame({
+  id,
   title,
   description,
   status,
@@ -36,14 +41,16 @@ export function BlockFrame({
 }: BlockProps & { barClassName: string; className: string; children: ReactNode }) {
   return (
     <button
+      id={id}
       type="button"
+      data-block
       title={title}
       aria-label={`${title}, ${description}`}
       aria-pressed={isSelected}
       onClick={onSelect}
       style={blockPosition(placement)}
       className={cn(
-        "group absolute inset-y-0 flex items-center gap-2 overflow-hidden rounded-sm pr-1 text-left text-label-md focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-border-focus",
+        "group absolute inset-y-0 flex cursor-pointer items-center gap-2 overflow-hidden rounded-sm pr-1 text-left text-label-md focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-border-focus",
         placement.startsBefore && "rounded-l-none",
         placement.endsAfter && "rounded-r-none",
         className
