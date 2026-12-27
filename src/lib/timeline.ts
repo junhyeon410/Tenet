@@ -28,10 +28,11 @@ export type Plan = {
   end: string
 }
 
-/** 타임라인을 보는 폭. 월은 팀과 파트의 계획, 주는 사람마다 할 일 */
-export type Period = "week" | "month"
+/** 타임라인을 보는 폭. 월은 팀과 파트의 계획, 주는 사람마다 할 일, 일은 오늘의 시간 */
+export type Period = "day" | "week" | "month"
 
 export const PERIODS: { id: Period; label: string }[] = [
+  { id: "day", label: "일" },
   { id: "week", label: "주" },
   { id: "month", label: "월" },
 ]
