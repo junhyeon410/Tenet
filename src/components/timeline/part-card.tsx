@@ -1,5 +1,5 @@
 import { useId } from "react"
-import { MemberRow } from "@/components/timeline/member-row"
+import { MemberRow, type WeekDraft } from "@/components/timeline/member-row"
 import { TimelineDate } from "@/components/timeline/timeline-date"
 import { TimelineIconButton } from "@/components/timeline/timeline-icon-button"
 import { TimelinePartHeader } from "@/components/timeline/timeline-part-header"
@@ -17,9 +17,11 @@ export function PartCard({
   weekStart,
   today,
   isOpen,
+  draft,
   selectedId,
   onToggle,
   onMove,
+  onDraw,
   onSelect,
 }: {
   part: Part
@@ -28,9 +30,11 @@ export function PartCard({
   weekStart: string
   today: string
   isOpen: boolean
+  draft: WeekDraft | null
   selectedId: string | null
   onToggle: () => void
   onMove: (weeks: number) => void
+  onDraw: (memberId: string, period: { start: string; end: string }) => void
   onSelect: (id: string) => void
 }) {
   const bodyId = useId()
@@ -109,7 +113,9 @@ export function PartCard({
             member={member}
             part={part}
             weekStart={weekStart}
+            draft={draft?.memberId === member.id ? draft : null}
             selectedId={selectedId}
+            onDraw={(period) => onDraw(member.id, period)}
             onSelect={onSelect}
           />
         ))}
