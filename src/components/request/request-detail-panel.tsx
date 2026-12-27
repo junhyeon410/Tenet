@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { PropertyRow } from "@/components/property-row"
 import { ActionButton, RequestActionCard } from "@/components/request/request-action-card"
-import { AdjustDialog, DeliverDialog, ReasonDialog } from "@/components/request/request-dialogs"
+import { AdjustDialog, DeliverDialog, DueDialog, ReasonDialog } from "@/components/request/request-dialogs"
 import { Composer } from "@/components/request/composer"
 import { RequestFlowBar } from "@/components/request/request-flow-bar"
 import { RequestNote } from "@/components/request/request-note"
@@ -29,7 +29,7 @@ import { findItem, type Part } from "@/lib/timeline"
 const PANEL_TITLE = { sender: "보낸 요청", receiver: "받은 요청", other: "요청" }
 const NOW = "방금"
 
-type DialogName = "adjust" | "decline" | "deliver" | "revise"
+export type DialogName = "adjust" | "decline" | "deliver" | "revise" | "due"
 
 /** P-02 요청 상세. 보낸 쪽과 받는 쪽이 같은 화면을 보고, 지금 할 일이 있는 쪽에만 버튼 카드가 보인다 */
 export function RequestDetailPanel({
@@ -37,6 +37,7 @@ export function RequestDetailPanel({
   parts,
   meId,
   today,
+  initialDialog = null,
   onChange,
   onOpenTask,
   onBack,
@@ -47,6 +48,8 @@ export function RequestDetailPanel({
   parts: Part[]
   meId: string
   today: string
+  /** 보드에서 카드를 놓아서 열었을 때 바로 띄울 창 */
+  initialDialog?: DialogName | null
   /** 저장하지 못하면 reject한다 */
   onChange: (patch: Partial<TeamRequest>) => Promise<void>
   onOpenTask: (id: string) => void
@@ -55,7 +58,7 @@ export function RequestDetailPanel({
   backLabel?: string
   onClose: () => void
 }) {
-  const [dialog, setDialog] = useState<DialogName | null>(null)
+  const [dialog, setDialog] = useState(initialDialog)
   // 마감일이 미정인 요청을 수락하려고 고른 날짜
   const [pickedDue, setPickedDue] = useState("")
   const [hasFailed, setHasFailed] = useState(false)
@@ -310,6 +313,15 @@ export function RequestDetailPanel({
 
   function renderDialog() {
     switch (dialog) {
+      case "due":
+        return (
+          <DueDialog
+            {...dialogProps}
+            taskStart={task?.item.start}
+            today={today}
+            onSubmit={(due) => save({ status: "accepted", acceptedOn: today, due, toMemberId: meId })}
+          />
+        )
       case "adjust":
         return (
           <AdjustDialog
