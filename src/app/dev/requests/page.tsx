@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { MOCK_INVITE_CODE } from "@/lib/mock/invite"
 import { mockNotificationExamples, mockPushExamples } from "@/lib/mock/notifications"
 import { mockRequestExamples } from "@/lib/mock/requests"
 
@@ -32,6 +33,17 @@ export default function RequestStatesPage() {
       <ExampleList
         param="push"
         examples={Object.entries(mockPushExamples).map(([name, { label }]) => ({ name, label }))}
+      />
+      <h2 className="text-title-lg">가입 흐름</h2>
+      <LinkList
+        links={[
+          { href: "/login", label: "로그인" },
+          { href: "/login?error", label: "로그인 실패" },
+          { href: "/start", label: "팀 만들기" },
+          { href: `/join/${MOCK_INVITE_CODE}`, label: "초대받아 들어오기" },
+          { href: "/join/expired", label: "만료된 초대 링크" },
+          { href: "/install", label: "앱 설치" },
+        ]}
       />
     </main>
   )
