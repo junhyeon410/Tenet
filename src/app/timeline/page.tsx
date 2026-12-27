@@ -5,9 +5,11 @@ import { mockRequestExamples, mockRequests } from "@/lib/mock/requests"
 import { MOCK_TODAY, mockClosedParts, mockMe, mockParts, mockPlans, mockTeam } from "@/lib/mock/timeline"
 import { PERIOD_COOKIE, toPeriod } from "@/lib/timeline"
 
-export const metadata: Metadata = { title: "타임라인 · Tenet" }
+export async function generateMetadata({ searchParams }: PageProps<"/timeline">): Promise<Metadata> {
+  return { title: (await searchParams).view === "board" ? "보드 · Tenet" : "타임라인 · Tenet" }
+}
 
-// S-10 타임라인(?period=week·month). 지금은 예시 데이터만 보여 준다.
+// S-10 타임라인(?period=week·month), S-11 보드(?view=board). 지금은 예시 데이터만 보여 준다.
 // 주소 뒤에 ?example=이름을 붙이면 그 상태의 요청을 열어 둔다 (/dev/requests에 목록이 있다)
 export default async function TimelinePage({ searchParams }: PageProps<"/timeline">) {
   const { example } = await searchParams
