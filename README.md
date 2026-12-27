@@ -1,42 +1,125 @@
 # Tenet
 
-> 한 줄 소개: (작성 예정)
+파트끼리 주고받는 요청이 어디서 멈춰 있는지 보이고, 끝나면 내 기여와 팀의 맥락이 남는 짧은 프로젝트 팀용 웹 서비스입니다.
+
+> **개발 중입니다.** 지금은 1차 화면을 예시 데이터로 만들고 있어서 로그인과 저장이 되지 않습니다. 고친 내용은 새로고침하면 사라집니다.
+
+## 어떤 서비스인가요
+
+앱잼, 기수제 동아리, 학기 프로젝트처럼 시작과 끝이 있고 기획·디자인·개발이 섞인 팀을 위한 도구입니다.
+
+이런 팀에서 풀려는 문제는 두 가지입니다. 아직 사용자 인터뷰로 확인하기 전인 가설입니다.
+
+- 디자인은 기획 문구를, 개발은 디자인 시안을 기다리는데 누가 누구를 기다리는지 한눈에 보이지 않습니다.
+- "금요일까지 시안 주세요" 같은 요청이 단톡방에 묻혀서, 수락했는지 날짜가 바뀌었는지 알기 어렵습니다.
+
+그래서 업무와 파트 사이 요청을 같은 타임라인에 올리고, 요청이 지금 어느 단계인지 보드에서 보여줍니다.
+
+```
+요청됨 → 수락 → 전달됨 → 확인
+```
+
+### 지키는 원칙
+
+- 요청은 받는 쪽이 수락해야 약속이 됩니다. 날짜 조정과 거절도 할 수 있습니다.
+- 개인 순위, 점수, 누적 시간 공유는 만들지 않습니다.
+- AI가 만든 결과는 후보이고, 확정은 사람이 합니다. (AI 기능은 2차부터)
+
+## 지금 볼 수 있는 화면
+
+데스크톱 1440px 기준이고, 모바일 화면은 4차에 만듭니다.
+
+| 주소 | 화면 | 할 수 있는 것 |
+| --- | --- | --- |
+| `/login` | 로그인 (S-01) | 첫 주소(`/`)로 들어와도 여기로 옵니다. 버튼을 누르면 로그인한 것으로 치고 넘어갑니다 |
+| `/start` | 팀 만들기 (S-03) | 프로젝트 정보, 파트, 초대 문구 복사. 끝나면 예시 팀이 열립니다 |
+| `/join/a1b2c3` | 초대받아 들어오기 (S-02) | 내 파트 고르기. 다른 코드는 만료 화면, 휴대폰에서는 PC 안내가 나옵니다 |
+| `/install` | 앱 설치 (S-04) | [설치]는 앱 아이콘을 정한 뒤 연결합니다 |
+| `/timeline` | 타임라인 | 일·주·월 가운데 마지막에 본 화면이 열립니다. 업무와 요청 추가, 알림 보기 |
+| `/timeline?period=week` | 타임라인 주 (S-10) | 사람별 일정 보기. 내 줄의 빈 칸을 끌면 업무, 다른 사람 줄을 끌면 요청이 만들어집니다 |
+| `/timeline?period=day` | 타임라인 일 (S-20) | 오늘 할 일 적기, 시간표로 끌어 시간 정하기, 팀의 하루 보기 |
+| `/timeline?period=month` | 타임라인 월 (S-15) | 팀 일정과 파트 계획 보기. 만들기는 아직 없습니다 |
+| `/timeline?view=board` | 보드 (S-11) | 요청을 단계별로 보기, 끌어서 옮기기, 파트·사람으로 거르기 |
+
+개발 확인용 화면도 있습니다.
+
+- `/dev/requests`: 요청, 알림, 가입 흐름을 상태별(빈 상태, 오류 등)로 바로 열어 보는 목록
+- `/dev/tokens`: 디자인 토큰(색, 글자, 간격 값) 확인
 
 ## 실행 방법
 
+Node.js 20.9 이상이 필요합니다.
+
 ```bash
 npm install
-cp .env.example .env.local   # 값 채우기
 npm run dev
 ```
 
-브라우저에서 http://localhost:3000 을 엽니다.
+브라우저에서 http://localhost:3000 을 엽니다. 지금은 환경 변수 없이도 실행됩니다.
 
-## 환경 변수
-
-`.env.example`을 `.env.local`로 복사해 값을 채웁니다. `.env.local`은 git에 올라가지 않습니다.
-
-| 이름 | 용도 |
+| 명령 | 하는 일 |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase 공개(anon) 키 |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase 서버 전용 키 (브라우저 노출 금지) |
-| `ANTHROPIC_API_KEY` | Anthropic API 키 |
-| `VOYAGE_API_KEY` | Voyage AI API 키 |
+| `npm run dev` | 내 컴퓨터에서 화면 띄우기 |
+| `npm run lint` | 코드 규칙 검사 |
+| `npm run build` | 배포용으로 만들어 보기 |
+
+### 환경 변수
+
+아직 쓰는 코드가 없습니다. DB를 연결할 때부터 `.env.example`을 `.env.local`로 복사해 값을 채웁니다. `.env.local`은 git에 올리지 않습니다.
+
+| 이름 | 용도 | 쓰는 때 |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 URL | DB 연결부터 |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase 공개(anon) 키 | DB 연결부터 |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase 서버 전용 키. 브라우저에 노출하지 않습니다 | DB 연결부터 |
+| `ANTHROPIC_API_KEY` | Claude API 키 | 2차부터 |
+| `VOYAGE_API_KEY` | Voyage AI 키 | 2차부터 |
 
 ## 기술 스택
 
-Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Pretendard (npm `pretendard`)
+- **지금 쓰는 것**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Pretendard
+- **연결 예정**: Supabase(DB, 구글 로그인, 파일), Claude API와 Voyage AI(2차)
+- **배포**: Vercel
 
-## 디자인 토큰
+## 폴더 구조
 
-- 값: `docs/design.md` · 대응: `/dev/tokens`
-- 코드: `src/app/globals.css`
-- 확인 페이지: http://localhost:3000/dev/tokens
+```
+src/
+  app/            주소마다 화면 하나 (dev는 확인용)
+  components/     Figma 컴포넌트와 이름이 같은 부품
+    ui/             버튼, 입력칸 같은 기본 부품
+    entry/          로그인부터 앱 설치까지
+    timeline/       타임라인 주·월
+    day/            타임라인 일 (오늘 할 일, 시간표)
+    task/           업무 패널
+    request/        요청 패널
+    board/          보드
+    notification/   알림
+  lib/            날짜 계산, 요청 규칙
+    mock/           예시 데이터
+docs/             기획과 디자인 기준
+```
 
-## 현재 진행
+색, 글자, 간격은 `src/app/globals.css`의 토큰만 씁니다. 값과 규칙은 [docs/design.md](docs/design.md)에 있습니다.
 
-- **U01** — 프로젝트 초기 설정
-- **U02** — Vercel 배포
-- **U03** — 디자인 토큰 코드화 (완료, 확인됨)
-- **U04** — 공통 컴포넌트 + 상태 (다음)
+## 진행 상황
+
+화면을 하나씩 Figma로 디자인하고 바로 구현합니다.
+
+- [x] 프로젝트 설정, Vercel 연결, 디자인 토큰
+- [x] 1차 화면(예시 데이터): 타임라인(일·주·월), 업무, 요청, 보드의 요청 단계, 알림, 가입 흐름
+- [ ] 브랜드 컨셉, 로고, 앱 아이콘
+- [ ] DB와 구글 로그인 연결, 푸시 알림
+- [ ] 1차의 나머지: 설정, 월에서 계획 만들기, 논의, 보드의 업무 단계, 타이머
+
+2차는 결정·문서·챗봇, 3차는 프로젝트 마무리와 기여 요약, 4차는 모바일입니다. 자세한 범위는 [docs/40-sprint-plan.md](docs/40-sprint-plan.md)에 있습니다.
+
+### 브랜치와 배포
+
+`main`에 합치면 실제 사이트에 바로 배포됩니다. 작업은 작업 브랜치에서 하고, 확인한 뒤에 합칩니다.
+
+## 문서
+
+- [docs/README.md](docs/README.md): 문서 목록과 읽을 때 주의할 곳
+- [docs/PRD_팀맥락_v8.md](docs/PRD_팀맥락_v8.md): 기능 기준
+- [docs/tech.md](docs/tech.md): 기술 스택, 로그인, 보안, 비용
