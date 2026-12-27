@@ -6,8 +6,8 @@ export type TaskStatus = "planned" | "inProgress" | "done"
 
 export type TimelineItem = {
   id: string
-  /** 업무 / 부재 */
-  type: "task" | "absence"
+  /** 업무 / 수락한 요청 / 부재 */
+  type: "task" | "request" | "absence"
   title: string
   start: string
   end: string
@@ -79,12 +79,13 @@ export function placeInWeek(item: { start: string; end: string }, weekStart: str
   }
 }
 
-/** 겹치는 일은 아래 줄로 내린다. 지금 그리고 있는 칸을 맨 뒤에 둔다 */
+/** 겹치는 일은 아래 줄로 내린다. 업무를 먼저, 요청을 그 아래에, 지금 그리고 있는 칸을 맨 뒤에 둔다 */
 export function layoutLanes<Item extends { type?: string; start: string; end: string }>(
   items: Item[],
   weekStart: string
 ): (Item & Placement)[][] {
-  const rank = ({ type }: Item) => Number(type === "draft")
+  const order = { request: 1, draft: 2 } as Record<string, number>
+  const rank = ({ type = "" }: Item) => order[type] ?? 0
   const lanes: (Item & Placement)[][] = []
   const sorted = [...items].sort(
     (a, b) => rank(a) - rank(b) || a.start.localeCompare(b.start)
@@ -136,6 +137,13 @@ export function changePeriod(
     start: change.start,
     end: change.start > end ? addDays(change.start, diffDays(start, end)) : end,
   }
+}
+
+/** 요청 마감일의 처음 값. 업무를 시작하기 하루 전이고, 그날이 지났으면 오늘이다 */
+export function defaultRequestDue({ start }: TimelineItem, today: string) {
+  const dayBefore = addDays(start, -1)
+  if (dayBefore < today) return { due: today, reason: "오늘" }
+  return { due: dayBefore, reason: `${dayBefore === today ? "오늘 · " : ""}업무 시작 하루 전` }
 }
 
 /** "3일 · 내일 시작"처럼 기간 아래에 붙는 설명 */

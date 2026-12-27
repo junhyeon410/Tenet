@@ -2,12 +2,12 @@ import { useRef, useState, type PointerEvent } from "react"
 import { BLOCK_ID, blockPosition } from "@/components/timeline/block-frame"
 import { TimelineAbsence } from "@/components/timeline/timeline-absence"
 import { TimelineMember } from "@/components/timeline/timeline-member"
+import { TimelineRequestBlock } from "@/components/timeline/timeline-request-block"
 import { TimelineTaskBlock } from "@/components/timeline/timeline-task-block"
 import { addDays, formatLong, formatRange } from "@/lib/date"
 import { dayAt, layoutLanes, type Member, type Part, type Placement, type TimelineItem } from "@/lib/timeline"
-import { cn } from "@/lib/utils"
 
-/** 내 줄의 빈 칸을 끌어서 만들고 있는 업무 */
+/** 빈 칸을 끌어서 만들고 있는 것. 내 줄이면 업무, 다른 사람 줄이면 요청이 된다 */
 export type WeekDraft = { memberId: string; start: string; end: string; title: string }
 
 /** 옆에 뜨는 작은 창이 이 칸을 찾아 붙는다 */
@@ -15,7 +15,7 @@ export const DRAFT_ID = "timeline-draft"
 
 type Row = TimelineItem | (Omit<TimelineItem, "type"> & { type: "draft" })
 
-/** 주에서 사람 한 명의 줄. 내 줄의 빈 칸을 끌면 그 기간의 업무를 만든다 */
+/** 주에서 사람 한 명의 줄. 빈 칸을 끌면 그 기간으로 만들기가 시작된다 */
 export function MemberRow({
   member,
   part,
@@ -61,7 +61,7 @@ export function MemberRow({
       <div
         ref={track}
         onPointerDown={(event) => {
-          if (!member.isMe || event.button !== 0 || (event.target as Element).closest("[data-block]")) return
+          if (event.button !== 0 || (event.target as Element).closest("[data-block]")) return
           event.currentTarget.setPointerCapture(event.pointerId)
           const day = dayUnder(event)
           setDrawing({ from: day, to: day })
@@ -73,13 +73,13 @@ export function MemberRow({
           onDraw(periodOf(drawing))
         }}
         onPointerCancel={() => setDrawing(null)}
-        className={cn("flex min-w-0 flex-1 flex-col gap-1 py-2 select-none", member.isMe && "cursor-cell")}
+        className="flex min-w-0 flex-1 cursor-cell flex-col gap-1 py-2 select-none"
       >
         {layoutLanes(rows, weekStart).map((lane, index) => (
           <div key={index} className="relative h-7">
             {lane.map((item) =>
               item.type === "draft" ? (
-                <DraftBlock key={item.id} item={item} part={part} />
+                <DraftBlock key={item.id} item={item} part={part} isRequest={!member.isMe} />
               ) : (
                 <Block
                   key={item.id}
@@ -102,13 +102,15 @@ export function MemberRow({
 function DraftBlock({
   item,
   part,
+  isRequest,
 }: {
   item: { title: string; start: string; end: string } & Placement
   part: Part
+  isRequest: boolean
 }) {
   const props = { id: DRAFT_ID, title: item.title, description: "만드는 중", placement: item, onSelect: () => {} }
   if (item.title)
-    return <TimelineTaskBlock {...props} color={part.color} />
+    return isRequest ? <TimelineRequestBlock {...props} /> : <TimelineTaskBlock {...props} color={part.color} />
   return (
     <span
       id={DRAFT_ID}
@@ -138,7 +140,7 @@ function Block({
     id: BLOCK_ID + item.id,
     title: item.title,
     description: [
-      "업무",
+      item.type === "request" ? "받은 요청" : "업무",
       owner,
       `${formatLong(item.start)}부터 ${formatLong(item.end)}까지`,
       item.status === "inProgress" && "진행 중",
@@ -151,5 +153,9 @@ function Block({
     placement: item,
     onSelect,
   }
-  return <TimelineTaskBlock {...props} color={part.color} />
+  return item.type === "request" ? (
+    <TimelineRequestBlock {...props} />
+  ) : (
+    <TimelineTaskBlock {...props} color={part.color} />
+  )
 }

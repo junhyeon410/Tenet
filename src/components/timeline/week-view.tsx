@@ -1,12 +1,14 @@
 import { useState } from "react"
+import type { NewRequest } from "@/components/request/request-create-panel"
 import type { WeekDraft } from "@/components/timeline/member-row"
 import { PartCard } from "@/components/timeline/part-card"
 import { TimelineSprintBar } from "@/components/timeline/timeline-sprint-bar"
-import { TaskPopover } from "@/components/timeline/week-create-popover"
+import { RequestPopover, TaskPopover } from "@/components/timeline/week-create-popover"
 import { addDays } from "@/lib/date"
+import { findMember } from "@/lib/request"
 import type { Part, Plan, TimelineItem } from "@/lib/timeline"
 
-/** 타임라인 · 주 (S-10). 사람마다 기간별로 할 일을 본다 */
+/** 타임라인 · 주 (S-10). 사람마다 기간별로 할 일과 수락한 요청을 본다 */
 export function WeekView({
   parts,
   plans,
@@ -19,6 +21,7 @@ export function WeekView({
   onTogglePart,
   onSelect,
   onCreateTask,
+  onSendRequest,
 }: {
   parts: Part[]
   plans: Plan[]
@@ -32,8 +35,11 @@ export function WeekView({
   onTogglePart: (partId: string) => void
   onSelect: (id: string) => void
   onCreateTask: (memberId: string, task: Omit<TimelineItem, "type">) => void
+  /** 보내지 못하면 reject한다 */
+  onSendRequest: (request: NewRequest) => Promise<void>
 }) {
   const [draft, setDraft] = useState<WeekDraft | null>(null)
+  const target = draft && findMember(parts, draft.memberId)
   const close = () => setDraft(null)
 
   return (
@@ -57,12 +63,26 @@ export function WeekView({
           />
         ))}
       </div>
-      {draft && (
+      {target?.member.isMe && (
         <TaskPopover
-          draft={draft}
+          draft={draft!}
           onChange={setDraft}
           onCreate={(task) => {
-            onCreateTask(draft.memberId, task)
+            onCreateTask(target.member.id, task)
+            close()
+          }}
+          onClose={close}
+        />
+      )}
+      {target && !target.member.isMe && (
+        <RequestPopover
+          draft={draft!}
+          member={target.member}
+          part={target.part}
+          today={today}
+          onChange={setDraft}
+          onSend={async (request) => {
+            await onSendRequest(request)
             close()
           }}
           onClose={close}

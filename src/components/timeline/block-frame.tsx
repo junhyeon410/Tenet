@@ -26,7 +26,7 @@ export type BlockProps = {
   onSelect: () => void
 }
 
-/** 업무 블록의 틀: 자리, 왼쪽 막대, 완료 표시, 포커스 */
+/** 업무 블록과 요청 블록이 같이 쓰는 틀: 자리, 왼쪽 막대, 완료 표시, 포커스 */
 export function BlockFrame({
   id,
   title,
