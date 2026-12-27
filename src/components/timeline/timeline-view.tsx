@@ -9,6 +9,7 @@ import { RequestBoard } from "@/components/board/request-board"
 import { FilterSelect } from "@/components/filter-select"
 import { NotificationPanel, type NotificationStatus } from "@/components/notification/notification-panel"
 import { PushConsentDialog } from "@/components/notification/push-consent-dialog"
+import { DayView } from "@/components/day/day-view"
 import { MonthView } from "@/components/timeline/month-view"
 import { PeriodControl } from "@/components/timeline/period-control"
 import { WeekView } from "@/components/timeline/week-view"
@@ -20,7 +21,8 @@ import { ActionMenu } from "@/components/ui/action-menu"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
 import { Toast, type ToastContent } from "@/components/ui/toast"
-import { addDays, formatMonth, startOfMonth, startOfWeek } from "@/lib/date"
+import { addDays, formatMonth, formatWithWeekday, startOfMonth, startOfWeek } from "@/lib/date"
+import type { Todo } from "@/lib/day"
 import { mockSendRequest } from "@/lib/mock/send-request"
 import type { AppNotification } from "@/lib/notification"
 import { usePushConsent, type PushConsent } from "@/lib/push-consent"
@@ -48,12 +50,12 @@ import {
 } from "@/lib/timeline"
 import { cn } from "@/lib/utils"
 
-const PERIOD_STEP: Record<Period, string> = { week: "주", month: "달" }
+const PERIOD_STEP: Record<Period, string> = { day: "날", week: "주", month: "달" }
 
 /** 화면을 새로 불러오지 않고 주소만 바꾼다. 새로고침이나 뒤로 가기를 해도 같은 화면이 열린다 */
 const navigate = (search: string) => window.history.pushState(null, "", search)
 
-/** S-10 타임라인(주/월)과 S-11 보드. 같은 데이터를 왼쪽 메뉴로 바꿔 보고, 옆 패널도 같이 쓴다 */
+/** S-10 타임라인(일/주/월)과 S-11 보드. 같은 데이터를 왼쪽 메뉴로 바꿔 보고, 옆 패널도 같이 쓴다 */
 export function TimelineView({
   team,
   me: profile,
@@ -63,9 +65,11 @@ export function TimelineView({
   openNotifications = null,
   pushExample = null,
   openRequestId = null,
+  todos: initialTodos,
   plans,
   savedPeriod,
   today,
+  now,
   closedParts = [],
 }: {
   team: { name: string; initial: string }
@@ -79,10 +83,13 @@ export function TimelineView({
   pushExample?: PushConsent | null
   /** 처음부터 열어 둘 요청 */
   openRequestId?: string | null
+  todos: Todo[]
   plans: Plan[]
-  /** 마지막에 본 주/월 */
+  /** 마지막에 본 일/주/월 */
   savedPeriod: Period
   today: string
+  /** 지금 시각. 자정부터 센 분 */
+  now: number
   closedParts?: string[]
 }) {
   const params = useSearchParams()
@@ -103,6 +110,7 @@ export function TimelineView({
   const [closed, setClosed] = useState(() => new Set(closedParts))
   // DB를 연결하기 전이라 고친 내용은 이 화면에만 남고, 새로고침하면 예시 데이터로 돌아간다
   const [parts, setParts] = useState(initialParts)
+  const [todos, setTodos] = useState(initialTodos)
   const [requests, setRequests] = useState(initialRequests)
   // 업무나 요청의 id
   const [selectedId, setSelectedId] = useState(openRequestId)
@@ -293,7 +301,7 @@ export function TimelineView({
     setPartWeeks({})
   }
   const step = (count: number) =>
-    period === "month" ? startOfMonth(date, count) : addDays(date, count * 7)
+    period === "month" ? startOfMonth(date, count) : addDays(date, period === "week" ? count * 7 : count)
   const showPeriod = (next: Period) => {
     navigate(`?period=${next}`)
     setLastPeriod(next)
@@ -392,8 +400,8 @@ export function TimelineView({
           <div
             className={cn(
               "min-h-0 flex-1 border-t px-6 pt-4",
-              // 보드는 이름 줄이 위에 남도록 안에서만 스크롤한다
-              view === "board" ? "flex flex-col" : "flex flex-col overflow-y-auto pb-24"
+              // 보드와 일은 이름 줄이 위에 남도록 안에서만 스크롤한다
+              view === "board" || period === "day" ? "flex flex-col" : "flex flex-col overflow-y-auto pb-24"
             )}
           >
             {view === "board" ? (
@@ -422,14 +430,14 @@ export function TimelineView({
               <>
                 <div className="flex h-8 shrink-0 items-center gap-1">
                   <p aria-live="polite" className="mr-5 text-title-xl whitespace-nowrap">
-                    {formatMonth(period === "week" ? weekStart : date)}
+                    {period === "day" ? formatWithWeekday(date) : formatMonth(period === "week" ? weekStart : date)}
                   </p>
                   <IconButton icon="chevron-left" label={`이전 ${PERIOD_STEP[period]}`} variant="secondary" onClick={() => showDate(step(-1))} />
                   <Button onClick={() => showDate(today)}>오늘</Button>
                   <IconButton icon="chevron-right" label={`다음 ${PERIOD_STEP[period]}`} variant="secondary" onClick={() => showDate(step(1))} />
                   {filters}
                 </div>
-                <div className="mt-8 flex flex-1 flex-col">
+                <div className={cn("mt-8 flex flex-1 flex-col", period === "day" && "min-h-0")}>
                   {period === "month" && (
                     <MonthView
                       // 월에는 개인 일이 없어서, 사람으로 거르면 그 사람 파트의 계획을 본다
@@ -461,6 +469,19 @@ export function TimelineView({
                       onSendRequest={sendNewRequest}
                     />
                   )}
+                  {period === "day" && (
+                    <DayView
+                      // 날짜를 바꾸면 처음 시각부터 다시 보여 준다
+                      key={date}
+                      parts={shownParts}
+                      todos={todos}
+                      meId={meId}
+                      date={date}
+                      today={today}
+                      now={now}
+                      onChange={setTodos}
+                    />
+                  )}
                 </div>
               </>
             )}
@@ -470,7 +491,7 @@ export function TimelineView({
             <Toast
               key={toast.id}
               {...toast}
-              // 타임라인에서는 주/월 버튼 위에 뜬다
+              // 타임라인에서는 일/주/월 버튼 위에 뜬다
               className={cn(view === "timeline" && "bottom-24")}
               onClose={() => setToast(null)}
             />

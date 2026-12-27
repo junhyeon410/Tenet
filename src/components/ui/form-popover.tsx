@@ -10,6 +10,7 @@ export function FormPopover({
   side,
   submitLabel,
   canSubmit,
+  extraAction,
   finalFocus,
   onSubmit,
   onClose,
@@ -23,6 +24,8 @@ export function FormPopover({
   side: "bottom" | "right"
   submitLabel: string
   canSubmit: boolean
+  /** 왼쪽 아래에 두는 버튼 */
+  extraAction?: ReactNode
   /** 닫은 뒤 포커스를 둘 곳 */
   finalFocus?: () => HTMLElement | null
   onSubmit: () => void
@@ -58,6 +61,7 @@ export function FormPopover({
               <Popover.Title className={isTitleVisible ? "text-title-sm" : "sr-only"}>{title}</Popover.Title>
               {children}
               <div className="flex justify-end gap-2">
+                {extraAction}
                 <Popover.Close render={<Button>취소</Button>} />
                 <Button type="submit" variant="primary" disabled={!canSubmit}>
                   {submitLabel}

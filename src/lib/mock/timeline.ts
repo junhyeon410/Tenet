@@ -8,6 +8,8 @@ export const MOCK_TODAY = "2026-12-09"
 
 export const mockTeam = { name: "SOPT 앱잼 · 팀 Tenet", initial: "S" }
 export const mockMe = { name: "준현", role: "디자인 · 파트장" }
+/** 지금 시각(오전 11:24)도 시안에 맞춰 고정했다. 자정부터 센 분 */
+export const MOCK_NOW = 684
 
 export const mockPlans: Plan[] = [
   { id: "p1", kind: "sprint", title: "1차 스프린트", start: "2026-12-07", end: "2026-12-18" },
