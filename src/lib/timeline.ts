@@ -28,13 +28,12 @@ export type Plan = {
   end: string
 }
 
-/** 타임라인을 보는 폭. 월은 팀과 파트의 계획, 주는 사람마다 할 일, 일은 오늘의 시간 */
-export type Period = "day" | "week" | "month"
+/** 타임라인을 보는 폭. 주는 사람마다 할 일, 일은 오늘의 시간. 팀과 파트의 계획(월)은 캘린더 메뉴에서 본다 */
+export type Period = "day" | "week"
 
 export const PERIODS: { id: Period; label: string }[] = [
   { id: "day", label: "일" },
   { id: "week", label: "주" },
-  { id: "month", label: "월" },
 ]
 
 /** 마지막에 본 폭을 기억하는 쿠키 이름. 서버가 읽어서 처음부터 그 화면으로 그린다 */
