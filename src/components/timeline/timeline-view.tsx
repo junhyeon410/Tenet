@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { AppShell } from "@/components/app-shell"
 import { Icon } from "@/components/icon"
@@ -8,22 +8,33 @@ import { FilterSelect } from "@/components/filter-select"
 import { MonthView } from "@/components/timeline/month-view"
 import { PeriodControl } from "@/components/timeline/period-control"
 import { WeekView } from "@/components/timeline/week-view"
+import { TaskCreatePanel, type NewTask } from "@/components/task/task-create-panel"
+import { TaskDetailPanel } from "@/components/task/task-detail-panel"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
 import { addDays, formatMonth, startOfMonth, startOfWeek } from "@/lib/date"
-import { NOT_READY } from "@/lib/not-ready"
-import { rememberPeriod, toPeriod, type Part, type Period, type Plan } from "@/lib/timeline"
+import {
+  addItem,
+  findItem,
+  rememberPeriod,
+  removeItem,
+  toPeriod,
+  updateItem,
+  type Part,
+  type Period,
+  type Plan,
+} from "@/lib/timeline"
 
 const PERIOD_STEP: Record<Period, string> = { week: "주", month: "달" }
 
 /** 화면을 새로 불러오지 않고 주소만 바꾼다. 새로고침이나 뒤로 가기를 해도 같은 화면이 열린다 */
 const navigate = (search: string) => window.history.pushState(null, "", search)
 
-/** S-10 타임라인(주/월) */
+/** S-10 타임라인(주/월)과 옆 패널 */
 export function TimelineView({
   team,
   me: profile,
-  parts,
+  parts: initialParts,
   plans,
   savedPeriod,
   today,
@@ -50,13 +61,50 @@ export function TimelineView({
   const weekStart = startOfWeek(date)
   const [partWeeks, setPartWeeks] = useState<Record<string, number>>({})
   const [closed, setClosed] = useState(() => new Set(closedParts))
-  // 고른 업무의 id
+  // DB를 연결하기 전이라 고친 내용은 이 화면에만 남고, 새로고침하면 예시 데이터로 돌아간다
+  const [parts, setParts] = useState(initialParts)
+  // 업무의 id
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [isCreating, setIsCreating] = useState(false)
+  const meId = parts.flatMap((part) => part.members).find((member) => member.isMe)?.id ?? ""
+  const opener = useRef<HTMLElement | null>(null)
+
+  const openTask = isCreating ? null : findItem(parts, selectedId)
+  const isPanelOpen = isCreating || openTask !== null
 
   const shownParts = parts
     .filter((part) => !partId || part.id === partId)
     .map((part) => (personId ? { ...part, members: part.members.filter((member) => member.id === personId) } : part))
     .filter((part) => part.members.length > 0)
+  // 닫으면 패널을 열 때 눌렀던 곳으로 포커스를 돌려준다
+  const rememberOpener = () => {
+    opener.current = document.activeElement as HTMLElement | null
+  }
+  /** 패널에 보여 줄 업무를 바꾼다 */
+  const show = (id: string | null) => {
+    setIsCreating(false)
+    setSelectedId(id)
+  }
+  const closePanel = () => {
+    show(null)
+    if (!isPanelOpen) return
+    opener.current?.focus()
+  }
+  const startCreating = () => {
+    rememberOpener()
+    show(null)
+    setIsCreating(true)
+  }
+  const selectItem = (id: string) => {
+    rememberOpener()
+    show(selectedId === id ? null : id)
+  }
+  const createTask = ({ memberId, ...task }: NewTask) => {
+    const id = crypto.randomUUID()
+    setParts((prev) => addItem(prev, memberId, { id, type: "task", ...task }))
+    show(id)
+  }
+
   // 위쪽 ‹ ›와 [오늘]은 모든 파트를 다시 같은 주로 맞춘다
   const showDate = (next: string) => {
     setDate(next)
@@ -105,15 +153,15 @@ export function TimelineView({
       <div
         className="relative flex min-h-0 flex-1"
         onKeyDown={(event) => {
-          // 메뉴에서 누른 Esc는 그 메뉴만 닫는다
+          // 작은 창이나 메뉴에서 누른 Esc는 그 창만 닫는다
           const isInside = event.currentTarget.contains(event.target as Node)
-          if (event.key === "Escape" && !event.defaultPrevented && isInside) setSelectedId(null)
+          if (event.key === "Escape" && !event.defaultPrevented && isInside) closePanel()
         }}
       >
         <div className="relative flex min-w-0 flex-1 flex-col">
           <header className="flex h-14 shrink-0 items-center justify-between px-6">
             <h1 className="text-title-lg">타임라인</h1>
-            <Button variant="primary" {...NOT_READY}>
+            <Button variant="primary" onClick={startCreating}>
               <Icon name="plus" />
               추가
             </Button>
@@ -154,7 +202,10 @@ export function TimelineView({
                   selectedId={selectedId}
                   onMovePart={(id, weeks) => setPartWeeks((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + weeks }))}
                   onTogglePart={toggle}
-                  onSelect={(id) => setSelectedId(selectedId === id ? null : id)}
+                  onSelect={selectItem}
+                  onCreateTask={(memberId, task) =>
+                    setParts((prev) => addItem(prev, memberId, { type: "task", ...task }))
+                  }
                 />
               )}
             </div>
@@ -162,6 +213,33 @@ export function TimelineView({
           <PeriodControl value={period} onChange={showPeriod} />
         </div>
 
+      {isCreating && (
+        <TaskCreatePanel
+          parts={parts}
+          defaultMemberId={meId}
+          today={today}
+          onCreate={createTask}
+          onClose={closePanel}
+        />
+      )}
+      {openTask && (
+        <TaskDetailPanel
+          key={openTask.item.id}
+          item={openTask.item}
+          memberId={openTask.member.id}
+          parts={parts}
+          today={today}
+          onChange={(patch) => setParts((prev) => updateItem(prev, openTask.item.id, patch))}
+          onAssign={(memberId) =>
+            setParts((prev) => addItem(removeItem(prev, openTask.item.id), memberId, openTask.item))
+          }
+          onDelete={() => {
+            setParts((prev) => removeItem(prev, openTask.item.id))
+            closePanel()
+          }}
+          onClose={closePanel}
+        />
+      )}
       </div>
     </AppShell>
   )

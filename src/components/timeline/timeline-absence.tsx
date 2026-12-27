@@ -7,6 +7,7 @@ export function TimelineAbsence({ reason, placement }: { reason: string; placeme
   const id = useId()
   return (
     <div
+      data-block
       style={blockPosition(placement)}
       className="absolute inset-y-0 cursor-default overflow-hidden rounded-sm bg-bg-muted p-1"
     >
