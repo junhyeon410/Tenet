@@ -10,7 +10,7 @@ const appIcon: TeamRequest = {
   toPartId: "design",
   toMemberId: "junhyun",
   due: "2026-12-10",
-  memo: "1024px PNG, 원본 피그마 링크",
+  memo: "1024px PNG로 부탁드려요. 배경 있는 버전과 투명 버전이 둘 다 필요하고, 원본 피그마 링크도 같이 주세요.",
   status: "requested",
   sentAt: "어제 오후 3:10",
   messages: [
@@ -39,6 +39,7 @@ const onboardingCopy: TeamRequest = {
   toPartId: "plan",
   toMemberId: "minji",
   due: "2026-12-09",
+  memo: "온보딩 3장에 들어갈 제목과 설명 문구예요. 한 장에 두 줄까지 들어가요.",
   status: "delivered",
   sentAt: "월요일 오전 10:00",
   acceptedOn: "2026-12-07",
@@ -147,7 +148,6 @@ export const mockRequestExamples: Record<string, { label: string; request: TeamR
     label: "받은 요청 · 수정 요청",
     request: {
       ...acceptedIcon,
-      memo: undefined,
       status: "revising",
       delivery: { at: "오늘 오전 11:40", link: "https://www.figma.com/", memo: "앱 아이콘 v1" },
       revision: { at: "오늘 오후 1:05", reason: "모서리 여백을 조금 더 주세요" },

@@ -1,5 +1,6 @@
+import { DeliveryCard, deliveryTitle } from "@/components/request/delivery-card"
 import { formatWithWeekday } from "@/lib/date"
-import { linkHost, type TeamRequest } from "@/lib/request"
+import type { TeamRequest } from "@/lib/request"
 
 /** 지금 상태에서 먼저 읽어야 할 것: 날짜 제안, 전달받은 것, 수정 요청, 거절 이유 */
 export function RequestNote({
@@ -37,28 +38,13 @@ export function RequestNote({
     )
   if ((status === "delivered" || status === "confirmed") && delivery)
     return (
-      <NoteBox
+      <DeliveryCard
+        delivery={delivery}
         caption={`${isReceiver ? "전달한 것" : "전달받은 것"} · ${nameOf(request.toMemberId)}, ${delivery.at}`}
-      >
-        <p className="text-label-md">{deliveryTitle(delivery)}</p>
-        {delivery.link && (
-          <a
-            href={delivery.link}
-            target="_blank"
-            rel="noreferrer"
-            className="self-start rounded-sm text-label-sm text-text-secondary underline-offset-2 hover:text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-border-focus"
-          >
-            {linkHost(delivery.link)} 링크 열기
-          </a>
-        )}
-        {delivery.files && delivery.files.length > 0 && <NoteText>파일: {delivery.files.join(", ")}</NoteText>}
-      </NoteBox>
+      />
     )
   return null
 }
-
-const deliveryTitle = ({ memo, files, link }: NonNullable<TeamRequest["delivery"]>) =>
-  memo || files?.[0] || (link ? linkHost(link) : "")
 
 const NoteText = ({ children }: { children: React.ReactNode }) => (
   <p className="text-label-sm text-text-secondary">{children}</p>

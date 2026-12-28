@@ -147,13 +147,6 @@ export function defaultRequestDue({ start }: TimelineItem, today: string) {
   return { due: dayBefore, reason: `${dayBefore === today ? "오늘 · " : ""}업무 시작 하루 전` }
 }
 
-/** "3일 · 내일 시작"처럼 기간 아래에 붙는 설명 */
-export function describePeriod({ start, end, status }: TimelineItem, today: string) {
-  const length = `${diffDays(start, end) + 1}일`
-  if (status === "done") return length
-  const toStart = diffDays(today, start)
-  const toEnd = diffDays(today, end)
-  if (toStart > 0) return `${length} · ${toStart === 1 ? "내일" : `${toStart}일 뒤`} 시작`
-  if (toEnd < 0) return `${length} · 마감 ${-toEnd}일 지남`
-  return `${length} · ${toEnd === 0 ? "오늘" : toEnd === 1 ? "내일" : `${toEnd}일 뒤`} 마감`
-}
+/** 마감이 지난 업무에만 붙는 설명 */
+export const describeLate = ({ end, status }: TimelineItem, today: string) =>
+  status !== "done" && end < today ? `${diffDays(end, today)}일 지남` : undefined

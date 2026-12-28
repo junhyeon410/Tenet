@@ -3,22 +3,22 @@ import { PropertyRow } from "@/components/property-row"
 import { ActionButton, RequestActionCard } from "@/components/request/request-action-card"
 import { AdjustDialog, DeliverDialog, DueDialog, ReasonDialog } from "@/components/request/request-dialogs"
 import { Composer } from "@/components/request/composer"
-import { RequestFlowBar } from "@/components/request/request-flow-bar"
 import { NoteBox, RequestNote } from "@/components/request/request-note"
 import { RequestThread } from "@/components/request/request-thread"
+import { StatusChip } from "@/components/request/status-chip"
 import { SidePanel } from "@/components/side-panel"
 import { ActionMenu } from "@/components/ui/action-menu"
 import { Banner } from "@/components/ui/banner"
 import { DateField } from "@/components/ui/date-input"
 import { IconButton } from "@/components/ui/icon-button"
 import { UrgentChip } from "@/components/ui/urgent-chip"
-import { describeFromToday, formatLong, formatWithWeekday } from "@/lib/date"
+import { describeFromToday, diffDays, formatLong, formatWithWeekday } from "@/lib/date"
 import { NOT_READY } from "@/lib/not-ready"
 import {
   acceptProposal,
-  describeDue,
   describeDueFromTask,
   findMember,
+  isOverdue,
   personLabel,
   receiverLabel,
   roleOf,
@@ -129,63 +129,55 @@ export function RequestDetailPanel({
         )
       }
     >
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <h3 ref={heading} tabIndex={-1} className="text-title-lg wrap-anywhere outline-none">
-              {request.title}
-            </h3>
-            {request.isUrgent && <UrgentChip />}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col items-start gap-1">
+            {/* 수정 요청을 받으면 수락됨으로 돌아온 것이다. 이유는 아래 상자에 나온다 */}
+            <StatusChip status={status === "revising" ? "accepted" : status} />
+            <div className="flex items-center gap-2">
+              <h3 ref={heading} tabIndex={-1} className="text-title-lg wrap-anywhere outline-none">
+                {request.title}
+              </h3>
+              {request.isUrgent && <UrgentChip />}
+            </div>
+            <p className="text-label-sm text-text-tertiary">
+              {personLabel(parts, request.fromId)} → {receiverLabel(parts, request)}
+            </p>
           </div>
-          <p className="text-label-sm text-text-tertiary">
-            {personLabel(parts, request.fromId)} → {receiverLabel(parts, request)}
-          </p>
+          {waitingText() && <p className="text-label-sm text-text-tertiary">{waitingText()}</p>}
+
+          <div className="flex flex-col gap-2 empty:hidden">
+            {/* 수락할지 판단하는 근거라서 마감일보다 위에 둔다 */}
+            {request.memo && (
+              <NoteBox caption="요청 내용">
+                <p className="text-body-md">{request.memo}</p>
+              </NoteBox>
+            )}
+            <RequestNote request={request} nameOf={nameOf} isReceiver={role === "receiver"} />
+          </div>
         </div>
-        {status !== "declined" && <RequestFlowBar status={status} />}
-        {waitingText() && <p className="text-label-sm text-text-tertiary">{waitingText()}</p>}
-      </div>
 
-      {/* 수락할지 판단하는 근거라서 마감일보다 위에 둔다 */}
-      {request.memo && (
-        <NoteBox caption="요청 내용">
-          <p className="text-body-md">{request.memo}</p>
-        </NoteBox>
-      )}
-
-      <RequestNote request={request} nameOf={nameOf} isReceiver={role === "receiver"} />
-
-      <div className="flex flex-col gap-1">
-        <PropertyRow
-          label="마감일"
-          note={
-            status === "confirmed" && request.confirmedAt
-              ? `${request.confirmedAt} 확인 완료`
-              : status === "declined"
-                ? undefined
-                : request.due
-                  ? describeDue(request.due, today)
-                  : "수락할 때 정함"
-          }
-        >
-          {request.due ? formatWithWeekday(request.due) : "미정"}
-        </PropertyRow>
-        {request.taskId && <PropertyRow
-          label="관련 업무"
-          note={task ? `${task.member.isMe ? "나" : task.member.name} · ${formatWithWeekday(task.item.start)} 시작` : undefined}
-        >
-          {task ? (
-            <button
-              type="button"
-              onClick={() => onOpenTask(task.item.id)}
-              className="cursor-pointer rounded-sm text-left underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-border-focus"
-            >
-              {task.item.title}
-            </button>
-          ) : (
-            <span className="text-text-tertiary">삭제된 업무</span>
+        <div className="flex flex-col gap-1">
+          <PropertyRow label="마감일" note={dueNote()}>
+            {request.due ? formatWithWeekday(request.due) : "미정"}
+          </PropertyRow>
+          {request.taskId && (
+            <PropertyRow label="관련 업무">
+              {task ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenTask(task.item.id)}
+                  className="cursor-pointer rounded-sm text-left underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-border-focus"
+                >
+                  {task.item.title}
+                </button>
+              ) : (
+                <span className="text-text-tertiary">삭제된 업무</span>
+              )}
+            </PropertyRow>
           )}
-        </PropertyRow>}
-        {!request.toMemberId && <PropertyRow label="담당자">미정</PropertyRow>}
+          {!request.toMemberId && <PropertyRow label="담당자">미정</PropertyRow>}
+        </div>
       </div>
 
       <RequestThread
@@ -203,6 +195,13 @@ export function RequestDetailPanel({
       {renderDialog()}
     </SidePanel>
   )
+
+  /** 마감일 아래 설명. 확인 완료한 때나 마감이 지난 날수만 적는다 */
+  function dueNote() {
+    if (status === "confirmed") return request.confirmedAt && `${request.confirmedAt} 확인 완료`
+    if (!request.due || !isOverdue(request, today)) return undefined
+    return <span className="text-text-warning">{diffDays(request.due, today)}일 지남</span>
+  }
 
   /** 내 차례가 아닐 때 누구를 기다리는지 */
   function waitingText() {
