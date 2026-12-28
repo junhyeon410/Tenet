@@ -16,17 +16,38 @@ export type TimelineItem = {
   memo?: string
 }
 
-export type Member = { id: string; name: string; isMe?: boolean; items: TimelineItem[] }
+export type AvatarColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+export type Member = {
+  id: string
+  name: string
+  /** 구글 사진이 없을 때 보여 줄 알파벳 한 글자 */
+  initial: string
+  avatarColor: AvatarColor
+  isMe?: boolean
+  isLead?: boolean
+  items: TimelineItem[]
+}
 export type Part = { id: string; name: string; color: PartColor; members: Member[] }
-/** 월에서 세우는 계획. 스프린트와 마일스톤은 팀 전체, part는 파트 하나의 것이고 partId가 있다 */
+/** 캘린더에서 세우는 계획. 종류는 없고 대상만 다르다. partId가 없으면 팀 전체의 계획이다 (12/28 준현) */
 export type Plan = {
   id: string
-  kind: "sprint" | "milestone" | "part"
   partId?: string
   title: string
   start: string
   end: string
 }
+
+/** 캘린더 위에서 소개하는 팀. 기간은 나중에 정할 수 있다 */
+export type Team = {
+  name: string
+  initial: string
+  title: string
+  intro?: string
+  period?: { start: string; end: string }
+}
+
+/** 파트장이면 "디자인 파트장", 아니면 "디자인" */
+export const describeRole = (part: Part, member: Member) => (member.isLead ? `${part.name} 파트장` : part.name)
 
 /** 타임라인을 보는 폭. 주는 사람마다 할 일, 일은 오늘의 시간. 팀과 파트의 계획(월)은 캘린더 메뉴에서 본다 */
 export type Period = "day" | "week"

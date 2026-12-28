@@ -126,38 +126,49 @@
   --bg-danger: var(--red-solid);
 
   /* 파트 1~8 — border와 fg는 같은 값, border-subtle은 border의 32% */
-  --part-1-bg: #4a2a37;
-  --part-1-border: #e68aaf;
-  --part-1-border-subtle: rgb(230 138 175 / 32%);
-  --part-1-fg: #e68aaf;
-  --part-2-bg: #3f3414;
-  --part-2-border: #c8a747;
-  --part-2-border-subtle: rgb(200 167 71 / 32%);
-  --part-2-fg: #c8a747;
-  --part-3-bg: #263c24;
-  --part-3-border: #7ebe77;
-  --part-3-border-subtle: rgb(126 190 119 / 32%);
-  --part-3-fg: #7ebe77;
-  --part-4-bg: #153e32;
-  --part-4-border: #47c3a2;
-  --part-4-border-subtle: rgb(71 195 162 / 32%);
-  --part-4-fg: #47c3a2;
-  --part-5-bg: #0f3c45;
-  --part-5-border: #31bdda;
-  --part-5-border-subtle: rgb(49 189 218 / 32%);
-  --part-5-fg: #31bdda;
-  --part-6-bg: #23364f;
-  --part-6-border: #75aef5;
-  --part-6-border-subtle: rgb(117 174 245 / 32%);
-  --part-6-fg: #75aef5;
-  --part-7-bg: #32324e;
-  --part-7-border: #a2a0f4;
-  --part-7-border-subtle: rgb(162 160 244 / 32%);
-  --part-7-fg: #a2a0f4;
-  --part-8-bg: #3f2d47;
-  --part-8-border: #c693e0;
-  --part-8-border-subtle: rgb(198 147 224 / 32%);
-  --part-8-fg: #c693e0;
+  --part-1-bg: #4f2637;
+  --part-1-border: #f082b0;
+  --part-1-border-subtle: rgb(240 130 176 / 32%);
+  --part-1-fg: #f082b0;
+  --part-2-bg: #423302;
+  --part-2-border: #cea51e;
+  --part-2-border-subtle: rgb(206 165 30 / 32%);
+  --part-2-fg: #cea51e;
+  --part-3-bg: #203e1e;
+  --part-3-border: #73c16b;
+  --part-3-border-subtle: rgb(115 193 107 / 32%);
+  --part-3-fg: #73c16b;
+  --part-4-bg: #014031;
+  --part-4-border: #04c7a0;
+  --part-4-border-subtle: rgb(4 199 160 / 32%);
+  --part-4-fg: #04c7a0;
+  --part-5-bg: #013d47;
+  --part-5-border: #07bede;
+  --part-5-border-subtle: rgb(7 190 222 / 32%);
+  --part-5-fg: #07bede;
+  --part-6-bg: #1d3656;
+  --part-6-border: #6caeff;
+  --part-6-border-subtle: rgb(108 174 255 / 32%);
+  --part-6-fg: #6caeff;
+  --part-7-bg: #313055;
+  --part-7-border: #a19eff;
+  --part-7-border-subtle: rgb(161 158 255 / 32%);
+  --part-7-fg: #a19eff;
+  --part-8-bg: #422a4c;
+  --part-8-border: #cb8dea;
+  --part-8-border-subtle: rgb(203 141 234 / 32%);
+  --part-8-fg: #cb8dea;
+
+  /* 아바타 1~9 — 사진이 없을 때 첫 글자 바탕. 글자는 text/on-brand */
+  --avatar-1: #4a6fa5;
+  --avatar-2: #ad4e7e;
+  --avatar-3: #8e5aa8;
+  --avatar-4: #2f7778;
+  --avatar-5: #866012;
+  --avatar-6: #3e7d5a;
+  --avatar-7: #5c6bc0;
+  --avatar-8: #b4583a;
+  --avatar-9: #66692b;
 
   /* 그림자 색 */
   --shadow-color: rgb(0 0 0 / 40%);
@@ -206,7 +217,7 @@
  *    shadcn 부품용: shadcn 이름 (bg-background 등). 화면 코드에서는 쓰지 않는다
  */
 @theme inline {
-  /* 색: Semantic 78개 — Figma 이름 */
+  /* 색: Semantic 87개 — Figma 이름 */
   --color-bg-canvas: var(--bg-canvas);
   --color-bg-subtle: var(--bg-subtle);
   --color-bg-muted: var(--bg-muted);
@@ -291,6 +302,16 @@
   --color-part-8-border: var(--part-8-border);
   --color-part-8-border-subtle: var(--part-8-border-subtle);
   --color-part-8-fg: var(--part-8-fg);
+
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-5: var(--avatar-5);
+  --color-avatar-6: var(--avatar-6);
+  --color-avatar-7: var(--avatar-7);
+  --color-avatar-8: var(--avatar-8);
+  --color-avatar-9: var(--avatar-9);
 
   /* 색: shadcn 부품용 */
   --color-sidebar: var(--sidebar);

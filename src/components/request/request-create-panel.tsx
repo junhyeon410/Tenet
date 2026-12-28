@@ -15,28 +15,34 @@ export type NewRequest = Pick<TeamRequest, "title" | "toPartId" | "toMemberId" |
 /** P-03 요청 만들기. 업무 상세의 [요청하기]나 [추가]로 연다. [추가]로 열면 관련 업무가 없다 */
 export function RequestCreatePanel({
   source,
+  to,
   part: ownPart,
   parts,
   today,
   onSend,
+  onBack,
   onCancel,
   onClose,
 }: {
   /** 이 요청이 필요한 업무와 그 담당자 */
   source?: { item: TimelineItem; member: Member }
+  /** 받는 사람을 정해 두고 열 때. 팀원 패널의 [요청하기] */
+  to?: { part: Part; member: Member }
   /** 보내는 쪽 파트 */
   part: Part
   parts: Part[]
   today: string
   /** 보내지 못하면 reject한다. 그동안 쓴 내용은 그대로 둔다 */
   onSend: (request: NewRequest) => Promise<void>
+  /** 팀원 패널에서 넘어왔을 때만 */
+  onBack?: () => void
   onCancel: () => void
   onClose: () => void
 }) {
   const id = useId()
   const suggested = source ? defaultRequestDue(source.item, today) : { due: "", reason: undefined }
-  const [partId, setPartId] = useState("")
-  const [memberId, setMemberId] = useState("")
+  const [partId, setPartId] = useState(to?.part.id ?? "")
+  const [memberId, setMemberId] = useState(to?.member.id ?? "")
   const [title, setTitle] = useState("")
   const [due, setDue] = useState<DueChoice>({ due: suggested.due, isUrgent: false, isUndecided: false })
   const [memo, setMemo] = useState("")
@@ -66,6 +72,8 @@ export function RequestCreatePanel({
   return (
     <SidePanel
       title="새 요청"
+      onBack={onBack}
+      backLabel="팀원으로 돌아가기"
       onClose={onClose}
       footer={
         <>
@@ -92,7 +100,9 @@ export function RequestCreatePanel({
           </span>
           <PartChipSelect
             labelledBy={`${id}-part`}
-            parts={parts.filter((candidate) => candidate.id !== ownPart.id)}
+            // 같은 파트 사람에게 보내는 요청은 그 사람을 정해 두고 열었을 때만
+            parts={parts.filter((candidate) => candidate.id !== ownPart.id || candidate.id === to?.part.id)}
+            autoFocus={!to}
             value={partId}
             onChange={(next) => {
               setPartId(next)
@@ -114,6 +124,7 @@ export function RequestCreatePanel({
           <TextInput
             id={`${id}-title`}
             required
+            autoFocus={to !== undefined}
             autoComplete="off"
             placeholder="필요한 것을 한 줄로 입력"
             value={title}

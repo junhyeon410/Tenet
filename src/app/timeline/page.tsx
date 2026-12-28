@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
+import { MembersProvider } from "@/components/member-avatar"
 import { TimelineView } from "@/components/timeline/timeline-view"
 import { mockNotificationExamples, mockNotifications, mockPushExamples } from "@/lib/mock/notifications"
 import { mockRequestExamples, mockRequests } from "@/lib/mock/requests"
@@ -30,7 +31,7 @@ export default async function TimelinePage({ searchParams }: PageProps<"/timelin
   const savedPeriod = toPeriod((await cookies()).get(PERIOD_COOKIE)?.value) ?? "week"
 
   return (
-    <>
+    <MembersProvider parts={mockParts}>
       <TimelineView
         team={mockTeam}
         me={mockMe}
@@ -51,6 +52,6 @@ export default async function TimelinePage({ searchParams }: PageProps<"/timelin
       <p className="pointer-events-none fixed bottom-20 left-22 rounded-full bg-bg-emphasis px-3 py-1 text-label-sm text-text-secondary">
         예시 데이터
       </p>
-    </>
+    </MembersProvider>
   )
 }

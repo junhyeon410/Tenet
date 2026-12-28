@@ -31,9 +31,9 @@
 | `bg/subtle` | #191919 | | 본문과 같은 값 |
 | `bg/muted` | #202020 | `--sidebar` | 팀 레일, 사이드바, 파트 머리줄, 주말 |
 | `bg/elevated` | #252525 | `--popover` | 패널, 메뉴, 모달, 요청 블록 |
-| `bg/control` | #2C2C2C | `--secondary` | 보조 버튼, 입력창, 스프린트 막대 |
+| `bg/control` | #2C2C2C | `--secondary` | 보조 버튼, 입력창, 타임라인의 계획 막대 |
 | `bg/control-hover` · `-pressed` | #333333 · #3A3A3A | | |
-| `bg/emphasis` | #383838 | | 칩, 개수 배지, 아바타 바탕 |
+| `bg/emphasis` | #383838 | | 칩, 개수 배지, 캘린더의 팀 전체 계획 막대 |
 | `bg/segment-selected` | #4A4A4A | | 세그먼트에서 선택된 칸 |
 | `bg/hover` · `bg/pressed` | 흰색 5.5% · 8% | `--accent` = `bg/hover` | 목록·메뉴 |
 | `bg/selected` | 흰색 8% | | 선택된 메뉴. 파랑을 쓰지 않는다(파트 색과 헷갈림) |
@@ -86,19 +86,25 @@
 
 | 번호 | 색 | bg | border · fg | 기본 파트 |
 |---|---|---|---|---|
-| 1 | pink | #4A2A37 | #E68AAF | 기획 |
-| 2 | yellow | #3F3414 | #C8A747 | 디자인 |
-| 3 | green | #263C24 | #7EBE77 | 안드로이드 |
-| 4 | teal | #153E32 | #47C3A2 | |
-| 5 | sky | #0F3C45 | #31BDDA | |
-| 6 | blue | #23364F | #75AEF5 | iOS |
-| 7 | indigo | #32324E | #A2A0F4 | |
-| 8 | violet | #3F2D47 | #C693E0 | 서버 |
+| 1 | pink | #4F2637 | #F082B0 | 기획 |
+| 2 | yellow | #423302 | #CEA51E | 디자인 |
+| 3 | green | #203E1E | #73C16B | 안드로이드 |
+| 4 | teal | #014031 | #04C7A0 | |
+| 5 | sky | #013D47 | #07BEDE | |
+| 6 | blue | #1D3656 | #6CAEFF | iOS |
+| 7 | indigo | #313055 | #A19EFF | |
+| 8 | violet | #422A4C | #CB8DEA | 서버 |
 
 - 파트가 8개를 넘으면 1번부터 다시 쓴다. 파트 색 옆에는 항상 파트 이름을 같이 둔다
 - 완료된 업무: 채움과 막대 50%, 글자 `text/tertiary`
-- 마우스를 올린 블록: 채움 위에 `bg/pressed`를 겹치고 글자는 `text/primary`로 바꾼다. 파트 색 글자를 그대로 두면 4.0~4.3:1로 미달이다
+- 마우스를 올린 블록: 채움 위에 `bg/pressed`를 겹치고 글자는 `text/primary`로 바꾼다. 파트 색 글자를 그대로 두면 4.0~4.4:1로 미달이다
 - 완료된 요청의 칩 글자는 `text/secondary`(5.1:1). `text/tertiary`는 미달
+
+아바타 색 (`avatar/1~9`). 구글 사진이 없는 사람의 첫 글자 바탕이고, 글자는 `text/on-brand`다(12/28)
+
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|
+| #4A6FA5 | #AD4E7E | #8E5AA8 | #2F7778 | #866012 | #3E7D5A | #5C6BC0 | #B4583A | #66692B |
 
 ## 3. Typography
 

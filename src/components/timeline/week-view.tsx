@@ -2,7 +2,7 @@ import { useState } from "react"
 import type { NewRequest } from "@/components/request/request-create-panel"
 import type { WeekDraft } from "@/components/timeline/member-row"
 import { PartCard } from "@/components/timeline/part-card"
-import { TimelineSprintBar } from "@/components/timeline/timeline-sprint-bar"
+import { TimelineTeamPlans } from "@/components/timeline/timeline-team-plans"
 import { RequestPopover, TaskPopover } from "@/components/timeline/week-create-popover"
 import { addDays } from "@/lib/date"
 import { findMember } from "@/lib/request"
@@ -44,7 +44,7 @@ export function WeekView({
 
   return (
     <>
-      <TimelineSprintBar sprints={plans.filter((plan) => plan.kind === "sprint")} weekStart={weekStart} />
+      <TimelineTeamPlans plans={plans.filter((plan) => !plan.partId)} weekStart={weekStart} />
       <div className="mt-2 flex flex-col gap-3">
         {parts.map((part) => (
           <PartCard

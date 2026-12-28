@@ -8,19 +8,22 @@ export function PartChipSelect({
   labelledBy,
   parts,
   value,
+  autoFocus = true,
   onChange,
 }: {
   labelledBy: string
   parts: Part[]
   value: string
+  autoFocus?: boolean
   onChange: (partId: string) => void
 }) {
   // 패널이 열리면 첫 번째 칩부터 시작한다. 칩 순서가 정해진 뒤에 옮겨야 ← →가 바로 먹는다
   const firstChip = useRef<HTMLElement>(null)
   useEffect(() => {
+    if (!autoFocus) return
     const frame = requestAnimationFrame(() => firstChip.current?.focus())
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [autoFocus])
 
   return (
     <RadioGroup
