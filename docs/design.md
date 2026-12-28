@@ -86,18 +86,18 @@
 
 | 번호 | 색 | bg | border · fg | 기본 파트 |
 |---|---|---|---|---|
-| 1 | pink | #4A2A37 | #E68AAF | 기획 |
-| 2 | yellow | #3F3414 | #C8A747 | 디자인 |
-| 3 | green | #263C24 | #7EBE77 | 안드로이드 |
-| 4 | teal | #153E32 | #47C3A2 | |
-| 5 | sky | #0F3C45 | #31BDDA | |
-| 6 | blue | #23364F | #75AEF5 | iOS |
-| 7 | indigo | #32324E | #A2A0F4 | |
-| 8 | violet | #3F2D47 | #C693E0 | 서버 |
+| 1 | pink | #4F2637 | #F082B0 | 기획 |
+| 2 | yellow | #423302 | #CEA51E | 디자인 |
+| 3 | green | #203E1E | #73C16B | 안드로이드 |
+| 4 | teal | #014031 | #04C7A0 | |
+| 5 | sky | #013D47 | #07BEDE | |
+| 6 | blue | #1D3656 | #6CAEFF | iOS |
+| 7 | indigo | #313055 | #A19EFF | |
+| 8 | violet | #422A4C | #CB8DEA | 서버 |
 
 - 파트가 8개를 넘으면 1번부터 다시 쓴다. 파트 색 옆에는 항상 파트 이름을 같이 둔다
 - 완료된 업무: 채움과 막대 50%, 글자 `text/tertiary`
-- 마우스를 올린 블록: 채움 위에 `bg/pressed`를 겹치고 글자는 `text/primary`로 바꾼다. 파트 색 글자를 그대로 두면 4.0~4.3:1로 미달이다
+- 마우스를 올린 블록: 채움 위에 `bg/pressed`를 겹치고 글자는 `text/primary`로 바꾼다. 파트 색 글자를 그대로 두면 4.0~4.4:1로 미달이다
 - 완료된 요청의 칩 글자는 `text/secondary`(5.1:1). `text/tertiary`는 미달
 
 ## 3. Typography
