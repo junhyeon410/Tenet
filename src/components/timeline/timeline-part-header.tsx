@@ -28,7 +28,11 @@ export function TimelinePartHeader({
         label={`${name} 파트 ${isOpen ? "접기" : "펼치기"}`}
         aria-expanded={isOpen}
         aria-controls={controls}
-        onClick={onToggle}
+        onClick={(event) => {
+          // 파트 줄 전체도 눌리므로 두 번 바뀌지 않게 한다
+          event.stopPropagation()
+          onToggle()
+        }}
       />
     </div>
   )

@@ -71,7 +71,14 @@ export function PartCard({
         </div>
       )}
 
-      <div className={cn("flex", isOpen ? "min-h-7 border-t bg-bg-muted" : "h-11 items-center")}>
+      {/* 줄 어디를 눌러도 접히고 펼쳐진다. 키보드와 화면 읽기 프로그램은 이름 옆 화살표 버튼을 쓴다 */}
+      <div
+        onClick={onToggle}
+        className={cn(
+          "flex cursor-pointer select-none",
+          isOpen ? "min-h-7 border-t bg-bg-muted hover:bg-bg-elevated" : "h-11 items-center hover:bg-bg-hover"
+        )}
+      >
         <div className={cn("flex shrink-0 items-center pl-3", isOpen && "h-7 w-42")}>{header}</div>
         {isOpen && (
           // 오늘 선이 계획 글자를 가리지 않게 위에 둔다
@@ -100,7 +107,7 @@ export function PartCard({
           ))}
         </div>
         {hasToday && (
-          <div aria-hidden="true" className="absolute -top-8 right-0 bottom-0 left-42">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-8 right-0 bottom-0 left-42">
             <span
               style={{ left: `${(dayOffset(todayIndex) + dayOffset(todayIndex + 1)) / 2}%` }}
               className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-border-brand"
