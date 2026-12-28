@@ -125,7 +125,7 @@ export function RequestPopover({
       onSubmit={send}
       onClose={onClose}
     >
-      <FormControl label="요청 내용" htmlFor={`${id}-title`}>
+      <FormControl label="요청안" htmlFor={`${id}-title`}>
         <TextInput
           id={`${id}-title`}
           autoComplete="off"
@@ -135,7 +135,7 @@ export function RequestPopover({
         />
       </FormControl>
       <RequestDueField id={`${id}-due`} value={due} initialDue={initialDue} today={today} onChange={setDue} />
-      <FormControl label="메모 (선택)" htmlFor={`${id}-memo`}>
+      <FormControl label="요청 내용 (선택)" htmlFor={`${id}-memo`}>
         <Textarea
           id={`${id}-memo`}
           placeholder="필요한 이유, 참고할 내용"

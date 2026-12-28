@@ -65,7 +65,7 @@ const NoteText = ({ children }: { children: React.ReactNode }) => (
 )
 
 // Figma "RequestNote"
-function NoteBox({ caption, children }: { caption: string; children: React.ReactNode }) {
+export function NoteBox({ caption, children }: { caption: string; children: React.ReactNode }) {
   return (
     <div className="flex shrink-0 flex-col gap-1 rounded-md bg-bg-control p-3 wrap-anywhere whitespace-pre-line">
       <p className="text-label-sm text-text-tertiary">{caption}</p>
