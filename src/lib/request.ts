@@ -215,3 +215,23 @@ export function boardMoves(
     }
   return {}
 }
+
+/** 카드를 옮길 수 없는 이유. boardMoves가 비어 있을 때만 쓴다 */
+export function blockedReason(request: TeamRequest, me: { member: Member; part: Part } | null, parts: Part[]) {
+  const { status, proposal, fromId, toPartId } = request
+  if (status === "confirmed") return "끝난 요청은 옮길 수 없어요"
+
+  const toPart = parts.find((part) => part.id === toPartId)
+  if (roleOf(request, me) === "other") {
+    const fromPart = findMember(parts, fromId)?.part
+    if (!fromPart || fromPart.id === toPartId) return `${toPart?.name} 파트의 요청이에요`
+    return `${fromPart.name} 파트와 ${toPart?.name} 파트의 요청이에요`
+  }
+
+  const personId = waitingFor(request)
+  if (personId && personId === me?.member.id) return "제안받은 날짜에 먼저 답해 주세요"
+  const person = findMember(parts, personId)
+  const who = person ? `${person.member.name} 님` : `${toPart?.name} 파트`
+  const what = proposal || status === "requested" ? "답을" : status === "delivered" ? "확인을" : "전달을"
+  return `${who}의 ${what} 기다리는 중이에요`
+}

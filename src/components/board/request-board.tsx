@@ -17,6 +17,7 @@ export function RequestBoard({
   movesOf,
   onSelect,
   onMove,
+  onMoveBlocked,
 }: {
   requests: TeamRequest[]
   /** 필터와 상관없이 팀에 요청이 하나라도 있는지 */
@@ -27,6 +28,7 @@ export function RequestBoard({
   movesOf: (request: TeamRequest) => Partial<Record<BoardStage, BoardMove>>
   onSelect: (id: string) => void
   onMove: (request: TeamRequest, move: BoardMove) => void
+  onMoveBlocked: (request: TeamRequest) => void
 }) {
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [overStage, setOverStage] = useState<BoardStage | null>(null)
@@ -125,6 +127,7 @@ export function RequestBoard({
                     onSelect={() => onSelect(request.id)}
                     // 끌기 시작한 순간 화면을 바꾸면 크롬이 끌기를 취소할 때가 있어 한 박자 늦춘다
                     onDragStart={() => setTimeout(() => setDraggingId(request.id))}
+                    onDragBlocked={() => onMoveBlocked(request)}
                     onDragEnd={endDrag}
                   />
                 ))}

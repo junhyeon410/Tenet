@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { MemberAvatar } from "@/components/member-avatar"
 import { partColor } from "@/components/timeline/part-color"
 import { UrgentChip } from "@/components/ui/urgent-chip"
@@ -28,6 +29,7 @@ export function BoardRequestCard({
   canDrag,
   onSelect,
   onDragStart,
+  onDragBlocked,
   onDragEnd,
 }: {
   request: TeamRequest
@@ -38,8 +40,12 @@ export function BoardRequestCard({
   canDrag: boolean
   onSelect: () => void
   onDragStart: () => void
+  /** 옮길 수 없는 카드를 끌려고 했을 때 */
+  onDragBlocked: () => void
   onDragEnd: () => void
 }) {
+  // 막힌 카드를 끌다 놓은 것이 누른 것으로 처리되어 상세가 열리지 않게 한다
+  const wasBlocked = useRef(false)
   const { title, status, proposal, due } = request
   const from = findMember(parts, request.fromId)?.part
   const to = parts.find((part) => part.id === request.toPartId)
@@ -74,14 +80,26 @@ export function BoardRequestCard({
         .filter(Boolean)
         .join(", ")}
       title={waiting ?? undefined}
-      draggable={canDrag}
-      onClick={onSelect}
+      // 옮길 수 없는 카드도 끌기를 받아야 이유를 알려줄 수 있다
+      draggable
+      onPointerDown={() => {
+        wasBlocked.current = false
+      }}
+      onClick={() => {
+        if (!wasBlocked.current) onSelect()
+      }}
       onKeyDown={(event) => {
         if (event.key !== "Enter" && event.key !== " ") return
         event.preventDefault()
         onSelect()
       }}
       onDragStart={(event) => {
+        if (!canDrag) {
+          event.preventDefault()
+          wasBlocked.current = true
+          onDragBlocked()
+          return
+        }
         event.dataTransfer.effectAllowed = "move"
         event.dataTransfer.setData("text/plain", title)
         onDragStart()

@@ -5,9 +5,11 @@ import { cn } from "@/lib/utils"
 
 /** 읽고 누를 시간. 마우스를 올리거나 포커스가 있으면 사라지지 않는다 */
 const DURATION = 6000
+const ICON = { default: "success", info: "info", danger: "alert" } as const
 
 export type ToastContent = {
-  tone?: "default" | "danger"
+  /** default는 한 일, info는 안내, danger는 실패 */
+  tone?: "default" | "info" | "danger"
   message: string
   action?: { label: string; onSelect: () => void }
 }
@@ -37,7 +39,7 @@ export function Toast({ tone = "default", message, action, className, onClose }:
         className
       )}
     >
-      <Icon name={isDanger ? "alert" : "success"} className={cn(isDanger && "text-icon-danger")} />
+      <Icon name={ICON[tone]} className={cn(isDanger && "text-icon-danger")} />
       <p className="text-body-md">{message}</p>
       {action && (
         <button

@@ -28,6 +28,7 @@ import type { AppNotification } from "@/lib/notification"
 import { usePushConsent, type PushConsent } from "@/lib/push-consent"
 import {
   addRequestBlocks,
+  blockedReason,
   boardMoves,
   findMember,
   isOverdue,
@@ -431,6 +432,9 @@ export function TimelineView({
                     movesOf={(request) => boardMoves(request, me, today)}
                     onSelect={selectItem}
                     onMove={moveRequest}
+                    onMoveBlocked={(request) =>
+                      setToast({ id: crypto.randomUUID(), tone: "info", message: blockedReason(request, me, parts) })
+                    }
                   />
                 </div>
               </>
