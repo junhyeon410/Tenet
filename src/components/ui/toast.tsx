@@ -3,11 +3,14 @@ import { Icon } from "@/components/icon"
 import { IconButton } from "@/components/ui/icon-button"
 import { cn } from "@/lib/utils"
 
-/** 읽고 누를 시간. 마우스를 올리거나 포커스가 있으면 사라지지 않는다 */
-const DURATION = 6000
+/** 보여주는 시간. 누를 버튼이 있으면 더 길게 둔다. 마우스를 올리거나 포커스가 있으면 사라지지 않는다 */
+const DURATION = 4000
+const DURATION_WITH_ACTION = 6000
+const ICON = { default: "success", info: "info", danger: "alert" } as const
 
 export type ToastContent = {
-  tone?: "default" | "danger"
+  /** default는 한 일, info는 안내, danger는 실패 */
+  tone?: "default" | "info" | "danger"
   message: string
   action?: { label: string; onSelect: () => void }
 }
@@ -16,14 +19,15 @@ export type ToastContent = {
 export function Toast({ tone = "default", message, action, className, onClose }: ToastContent & { className?: string; onClose: () => void }) {
   const [isHeld, setIsHeld] = useState(false)
   const isDanger = tone === "danger"
+  const duration = action ? DURATION_WITH_ACTION : DURATION
 
   useEffect(() => {
     if (isHeld || isDanger) return
-    const timer = setTimeout(onClose, DURATION)
+    const timer = setTimeout(onClose, duration)
     return () => clearTimeout(timer)
     // onClose는 그릴 때마다 새로 만들어져서, 넣으면 시간이 처음부터 다시 간다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHeld, isDanger])
+  }, [isHeld, isDanger, duration])
 
   return (
     <div
@@ -37,7 +41,7 @@ export function Toast({ tone = "default", message, action, className, onClose }:
         className
       )}
     >
-      <Icon name={isDanger ? "alert" : "success"} className={cn(isDanger && "text-icon-danger")} />
+      <Icon name={ICON[tone]} className={cn(isDanger && "text-icon-danger")} />
       <p className="text-body-md">{message}</p>
       {action && (
         <button

@@ -25,7 +25,6 @@ export function BoardRequestCard({
   today,
   isSelected,
   isDragging,
-  canDrag,
   onSelect,
   onDragStart,
   onDragEnd,
@@ -35,7 +34,6 @@ export function BoardRequestCard({
   today: string
   isSelected: boolean
   isDragging: boolean
-  canDrag: boolean
   onSelect: () => void
   onDragStart: () => void
   onDragEnd: () => void
@@ -74,7 +72,7 @@ export function BoardRequestCard({
         .filter(Boolean)
         .join(", ")}
       title={waiting ?? undefined}
-      draggable={canDrag}
+      draggable
       onClick={onSelect}
       onKeyDown={(event) => {
         if (event.key !== "Enter" && event.key !== " ") return
@@ -88,8 +86,7 @@ export function BoardRequestCard({
       }}
       onDragEnd={onDragEnd}
       className={cn(
-        "shrink-0 rounded-lg border bg-bg-muted select-none hover:bg-bg-elevated focus-visible:outline-2 focus-visible:outline-border-focus",
-        canDrag ? "cursor-grab" : "cursor-pointer",
+        "shrink-0 cursor-grab rounded-lg border bg-bg-muted select-none hover:bg-bg-elevated focus-visible:outline-2 focus-visible:outline-border-focus",
         isSelected ? "border-text-primary" : "border-border-default",
         isDragging && "opacity-40"
       )}
