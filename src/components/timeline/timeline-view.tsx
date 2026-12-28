@@ -50,12 +50,13 @@ import {
 } from "@/lib/timeline"
 import { cn } from "@/lib/utils"
 
-const PERIOD_STEP: Record<Period, string> = { day: "날", week: "주", month: "달" }
+const TITLE: Record<ViewName, string> = { timeline: "타임라인", board: "보드", calendar: "캘린더" }
+const STEP_NAME = { day: "날", week: "주", month: "달" }
 
 /** 화면을 새로 불러오지 않고 주소만 바꾼다. 새로고침이나 뒤로 가기를 해도 같은 화면이 열린다 */
 const navigate = (search: string) => window.history.pushState(null, "", search)
 
-/** S-10 타임라인(일/주/월)과 S-11 보드. 같은 데이터를 왼쪽 메뉴로 바꿔 보고, 옆 패널도 같이 쓴다 */
+/** S-10 타임라인(일/주), S-11 보드, S-15 캘린더. 같은 데이터를 왼쪽 메뉴로 바꿔 보고, 옆 패널도 같이 쓴다 */
 export function TimelineView({
   team,
   me: profile,
@@ -85,7 +86,7 @@ export function TimelineView({
   openRequestId?: string | null
   todos: Todo[]
   plans: Plan[]
-  /** 마지막에 본 일/주/월 */
+  /** 마지막에 본 일/주 */
   savedPeriod: Period
   today: string
   /** 지금 시각. 자정부터 센 분 */
@@ -93,10 +94,13 @@ export function TimelineView({
   closedParts?: string[]
 }) {
   const params = useSearchParams()
-  const view: ViewName = params.get("view") === "board" ? "board" : "timeline"
+  const viewParam = params.get("view")
+  const view: ViewName = viewParam === "board" || viewParam === "calendar" ? viewParam : "timeline"
   // 주소에 없으면 마지막에 본 것
   const [lastPeriod, setLastPeriod] = useState(savedPeriod)
   const period = toPeriod(params.get("period")) ?? lastPeriod
+  // 캘린더는 한 달씩 본다
+  const unit = view === "calendar" ? "month" : period
   // 파트·사람 필터. ""이면 전체
   const [partId, setPartId] = useState("")
   const [personId, setPersonId] = useState("")
@@ -301,7 +305,7 @@ export function TimelineView({
     setPartWeeks({})
   }
   const step = (count: number) =>
-    period === "month" ? startOfMonth(date, count) : addDays(date, period === "week" ? count * 7 : count)
+    unit === "month" ? startOfMonth(date, count) : addDays(date, unit === "week" ? count * 7 : count)
   const showPeriod = (next: Period) => {
     navigate(`?period=${next}`)
     setLastPeriod(next)
@@ -350,7 +354,7 @@ export function TimelineView({
       me={profile}
       current={view}
       boardCount={requests.filter((request) => needsMyAnswer(request, me)).length}
-      onNavigate={(next) => next !== view && navigate(next === "board" ? "?view=board" : `?period=${period}`)}
+      onNavigate={(next) => next !== view && navigate(next === "timeline" ? `?period=${period}` : `?view=${next}`)}
     >
       <div
         className="relative flex min-h-0 flex-1"
@@ -363,9 +367,9 @@ export function TimelineView({
         {/* isolate: 보드와 시간표의 고정된 이름 줄이 옆 패널 위로 올라오지 않게 한다 */}
         <div className="relative isolate flex min-w-0 flex-1 flex-col">
           <header className="flex h-14 shrink-0 items-center justify-between px-6">
-            <h1 className="text-title-lg">{view === "board" ? "보드" : "타임라인"}</h1>
+            <h1 className="text-title-lg">{TITLE[view]}</h1>
             <div className="flex gap-2">
-              {/* 보드에서는 바로 요청 만들기, 타임라인에서는 업무와 요청 중에 고른다 (12/28 준현) */}
+              {/* 보드에서는 바로 요청 만들기, 타임라인과 캘린더에서는 업무와 요청 중에 고른다 (12/28 준현) */}
               {view === "board" ? (
                 addButton
               ) : (
@@ -401,7 +405,11 @@ export function TimelineView({
             className={cn(
               "min-h-0 flex-1 border-t px-6 pt-4",
               // 보드와 일은 이름 줄이 위에 남도록 안에서만 스크롤한다
-              view === "board" || period === "day" ? "flex flex-col" : "flex flex-col overflow-y-auto pb-24"
+              "flex flex-col",
+              view !== "board" && unit !== "day" && "overflow-y-auto",
+              // 타임라인은 아래에 떠 있는 일/주 버튼만큼 비운다
+              unit === "week" && view === "timeline" && "pb-24",
+              view === "calendar" && "pb-6"
             )}
           >
             {view === "board" ? (
@@ -430,17 +438,17 @@ export function TimelineView({
               <>
                 <div className="flex h-8 shrink-0 items-center gap-1">
                   <p aria-live="polite" className="mr-5 text-title-xl whitespace-nowrap">
-                    {period === "day" ? formatWithWeekday(date) : formatMonth(period === "week" ? weekStart : date)}
+                    {unit === "day" ? formatWithWeekday(date) : formatMonth(unit === "week" ? weekStart : date)}
                   </p>
-                  <IconButton icon="chevron-left" label={`이전 ${PERIOD_STEP[period]}`} variant="secondary" onClick={() => showDate(step(-1))} />
+                  <IconButton icon="chevron-left" label={`이전 ${STEP_NAME[unit]}`} variant="secondary" onClick={() => showDate(step(-1))} />
                   <Button onClick={() => showDate(today)}>오늘</Button>
-                  <IconButton icon="chevron-right" label={`다음 ${PERIOD_STEP[period]}`} variant="secondary" onClick={() => showDate(step(1))} />
+                  <IconButton icon="chevron-right" label={`다음 ${STEP_NAME[unit]}`} variant="secondary" onClick={() => showDate(step(1))} />
                   {filters}
                 </div>
-                <div className={cn("mt-8 flex flex-1 flex-col", period === "day" && "min-h-0")}>
-                  {period === "month" && (
+                <div className={cn("mt-8 flex flex-1 flex-col", unit === "day" && "min-h-0")}>
+                  {unit === "month" && (
                     <MonthView
-                      // 월에는 개인 일이 없어서, 사람으로 거르면 그 사람 파트의 계획을 본다
+                      // 캘린더에는 개인 일이 없어서, 사람으로 거르면 그 사람 파트의 계획을 본다
                       plans={plans.filter((plan) => !plan.partId || shownParts.some((part) => part.id === plan.partId))}
                       parts={parts}
                       date={date}
@@ -451,7 +459,7 @@ export function TimelineView({
                       }}
                     />
                   )}
-                  {period === "week" && (
+                  {unit === "week" && (
                     <WeekView
                       parts={addRequestBlocks(shownParts, requests)}
                       plans={plans}
@@ -469,7 +477,7 @@ export function TimelineView({
                       onSendRequest={sendNewRequest}
                     />
                   )}
-                  {period === "day" && (
+                  {unit === "day" && (
                     <DayView
                       // 날짜를 바꾸면 처음 시각부터 다시 보여 준다
                       key={date}
@@ -491,7 +499,7 @@ export function TimelineView({
             <Toast
               key={toast.id}
               {...toast}
-              // 타임라인에서는 일/주/월 버튼 위에 뜬다
+              // 타임라인에서는 일/주 버튼 위에 뜬다
               className={cn(view === "timeline" && "bottom-24")}
               onClose={() => setToast(null)}
             />

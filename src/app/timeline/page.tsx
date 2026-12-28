@@ -8,10 +8,12 @@ import { mockTodos } from "@/lib/mock/todos"
 import { PERIOD_COOKIE, toPeriod } from "@/lib/timeline"
 
 export async function generateMetadata({ searchParams }: PageProps<"/timeline">): Promise<Metadata> {
-  return { title: (await searchParams).view === "board" ? "보드 · Tenet" : "타임라인 · Tenet" }
+  const { view } = await searchParams
+  const name = view === "board" ? "보드" : view === "calendar" ? "캘린더" : "타임라인"
+  return { title: `${name} · Tenet` }
 }
 
-// S-10 타임라인(?period=day·week·month), S-11 보드(?view=board). 지금은 예시 데이터만 보여 준다.
+// S-10 타임라인(?period=day·week), S-11 보드(?view=board), S-15 캘린더(?view=calendar). 지금은 예시 데이터만 보여 준다.
 // 주소 뒤에 ?example=이름, ?notifications=이름, ?push=이름을 붙이면 그 상태의 요청이나 알림을 열어 둔다 (/dev/requests에 목록이 있다)
 export default async function TimelinePage({ searchParams }: PageProps<"/timeline">) {
   const { example, notifications, push } = await searchParams

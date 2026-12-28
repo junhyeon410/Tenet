@@ -5,7 +5,7 @@ import { NavItem } from "@/components/nav-item"
 import { IconButton } from "@/components/ui/icon-button"
 import { NOT_READY } from "@/lib/not-ready"
 
-export type ViewName = "timeline" | "board"
+export type ViewName = "timeline" | "board" | "calendar"
 
 // 팀 레일(72) + 사이드바(240) + 본문. 모든 팀 화면이 같이 쓴다
 export function AppShell({
@@ -52,7 +52,7 @@ export function AppShell({
         <nav aria-label="메뉴" className="flex flex-col gap-0.5 px-2 pt-4">
           <p className="px-3 pb-1 text-label-sm text-text-tertiary">팀</p>
           <NavItem
-            icon="calendar"
+            icon="clock"
             label="타임라인"
             href="/timeline"
             isSelected={current === "timeline"}
@@ -66,6 +66,13 @@ export function AppShell({
             href="/timeline?view=board"
             isSelected={current === "board"}
             onSelect={() => onNavigate("board")}
+          />
+          <NavItem
+            icon="calendar"
+            label="캘린더"
+            href="/timeline?view=calendar"
+            isSelected={current === "calendar"}
+            onSelect={() => onNavigate("calendar")}
           />
           <NavItem icon="ask" label="논의" count={2} />
         </nav>
