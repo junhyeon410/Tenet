@@ -159,6 +159,17 @@
   --part-8-border-subtle: rgb(203 141 234 / 32%);
   --part-8-fg: #cb8dea;
 
+  /* 아바타 1~9 — 사진이 없을 때 첫 글자 바탕. 글자는 text/on-brand */
+  --avatar-1: #4a6fa5;
+  --avatar-2: #ad4e7e;
+  --avatar-3: #8e5aa8;
+  --avatar-4: #2f7778;
+  --avatar-5: #866012;
+  --avatar-6: #3e7d5a;
+  --avatar-7: #5c6bc0;
+  --avatar-8: #b4583a;
+  --avatar-9: #66692b;
+
   /* 그림자 색 */
   --shadow-color: rgb(0 0 0 / 40%);
 
@@ -206,7 +217,7 @@
  *    shadcn 부품용: shadcn 이름 (bg-background 등). 화면 코드에서는 쓰지 않는다
  */
 @theme inline {
-  /* 색: Semantic 78개 — Figma 이름 */
+  /* 색: Semantic 87개 — Figma 이름 */
   --color-bg-canvas: var(--bg-canvas);
   --color-bg-subtle: var(--bg-subtle);
   --color-bg-muted: var(--bg-muted);
@@ -291,6 +302,16 @@
   --color-part-8-border: var(--part-8-border);
   --color-part-8-border-subtle: var(--part-8-border-subtle);
   --color-part-8-fg: var(--part-8-fg);
+
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-5: var(--avatar-5);
+  --color-avatar-6: var(--avatar-6);
+  --color-avatar-7: var(--avatar-7);
+  --color-avatar-8: var(--avatar-8);
+  --color-avatar-9: var(--avatar-9);
 
   /* 색: shadcn 부품용 */
   --color-sidebar: var(--sidebar);

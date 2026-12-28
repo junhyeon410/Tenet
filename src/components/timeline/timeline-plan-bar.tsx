@@ -1,7 +1,7 @@
 import { blockPosition } from "@/components/timeline/block-frame"
 import type { Placement } from "@/lib/timeline"
 
-/** 월에서 세운 계획이 주에 내려온 막대. 스프린트와 파트 계획이 같이 쓰고, 파트 색을 넣지 않는다 (12/28 준현) */
+/** Figma "PlanBar" (neutral). 캘린더에서 세운 계획이 주에 내려온 막대. 팀 전체와 파트가 같이 쓰고, 파트 색을 넣지 않는다 (12/28 준현) */
 export function TimelinePlanBar({ placement, children }: { placement: Placement; children: React.ReactNode }) {
   return (
     <p

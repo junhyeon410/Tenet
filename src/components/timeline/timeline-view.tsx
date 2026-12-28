@@ -9,6 +9,9 @@ import { RequestBoard } from "@/components/board/request-board"
 import { FilterSelect } from "@/components/filter-select"
 import { NotificationPanel, type NotificationStatus } from "@/components/notification/notification-panel"
 import { PushConsentDialog } from "@/components/notification/push-consent-dialog"
+import { TeamIntro } from "@/components/calendar/team-intro"
+import { MembersButton } from "@/components/members/members-button"
+import { MembersPanel } from "@/components/members/members-panel"
 import { DayView } from "@/components/day/day-view"
 import { MonthView } from "@/components/timeline/month-view"
 import { PeriodControl } from "@/components/timeline/period-control"
@@ -48,6 +51,7 @@ import {
   type Part,
   type Period,
   type Plan,
+  type Team,
 } from "@/lib/timeline"
 import { cn } from "@/lib/utils"
 
@@ -74,7 +78,7 @@ export function TimelineView({
   now,
   closedParts = [],
 }: {
-  team: { name: string; initial: string }
+  team: Team
   me: { name: string; role: string }
   parts: Part[]
   requests: TeamRequest[]
@@ -124,6 +128,9 @@ export function TimelineView({
   const [notifications, setNotifications] = useState(initialNotifications)
   const [notificationStatus, setNotificationStatus] = useState<NotificationStatus>(openNotifications ?? "ready")
   const [isNotifying, setIsNotifying] = useState(openNotifications !== null)
+  const [isShowingMembers, setIsShowingMembers] = useState(false)
+  // 팀원 패널에서 [요청하기]를 누른 사람
+  const [requestToId, setRequestToId] = useState("")
   // 업무 패널이나 알림에서 연 요청이면 그곳. Esc를 누르면 여기로 돌아간다
   const [backTo, setBackTo] = useState<{ from: "task" | "notifications"; id: string } | null>(null)
   // 업무 패널이나 알림으로 돌아왔을 때 포커스를 둘 곳
@@ -131,12 +138,14 @@ export function TimelineView({
   const push = usePushConsent(pushExample)
   const meId = parts.flatMap((part) => part.members).find((member) => member.isMe)?.id ?? ""
   const me = findMember(parts, meId)
+  const requestTo = findMember(parts, requestToId)
   const opener = useRef<HTMLElement | null>(null)
 
   const openTask = creating ? null : findItem(parts, selectedId)
   const openRequest = creating ? undefined : requests.find((request) => request.id === selectedId)
   const unreadCount = notifications.filter((notification) => !notification.isRead).length
-  const isPanelOpen = isNotifying || creating !== null || openTask !== null || openRequest !== undefined
+  const isPanelOpen =
+    isNotifying || isShowingMembers || creating !== null || openTask !== null || openRequest !== undefined
 
   const person = findMember(parts, personId)
   const boardRequests = requests.filter(
@@ -161,6 +170,8 @@ export function TimelineView({
     setCreating(null)
     setIsRequesting(false)
     setIsNotifying(false)
+    setIsShowingMembers(false)
+    setRequestToId("")
     setBackTo(null)
     setReturnFocus(undefined)
     setDroppedDialog(null)
@@ -187,6 +198,17 @@ export function TimelineView({
     rememberOpener()
     show(null)
     setIsNotifying(true)
+  }
+  const toggleMembers = () => {
+    if (isShowingMembers) return closePanel()
+    rememberOpener()
+    show(null)
+    setIsShowingMembers(true)
+  }
+  const requestToMember = (id: string) => {
+    show(null)
+    setCreating("request")
+    setRequestToId(id)
   }
   const openNotification = ({ id, requestId }: AppNotification) => {
     setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, isRead: true } : item)))
@@ -288,6 +310,11 @@ export function TimelineView({
   // Esc는 한 단계씩 돌아간다
   const goBack = () => {
     if (openTask && isRequesting) return returnToTask("request-button")
+    if (requestToId) {
+      show(null)
+      setIsShowingMembers(true)
+      return setReturnFocus(requestToId)
+    }
     if (openRequest && backTo?.from === "task") {
       show(backTo.id)
       return setReturnFocus(openRequest.id)
@@ -342,6 +369,18 @@ export function TimelineView({
       />
     </div>
   )
+  /** 지금 보는 날짜, ‹ [오늘] ›, 필터 */
+  const toolbar = (
+    <div className="flex h-8 shrink-0 items-center gap-1">
+      <p aria-live="polite" className="mr-5 text-title-xl whitespace-nowrap">
+        {unit === "day" ? formatWithWeekday(date) : formatMonth(unit === "week" ? weekStart : date)}
+      </p>
+      <IconButton icon="chevron-left" label={`이전 ${STEP_NAME[unit]}`} variant="secondary" onClick={() => showDate(step(-1))} />
+      <Button onClick={() => showDate(today)}>오늘</Button>
+      <IconButton icon="chevron-right" label={`다음 ${STEP_NAME[unit]}`} variant="secondary" onClick={() => showDate(step(1))} />
+      {filters}
+    </div>
+  )
   const addButton = (
     <Button variant="primary" onClick={view === "board" ? () => startCreating("request") : undefined}>
       <Icon name="plus" />
@@ -370,6 +409,11 @@ export function TimelineView({
           <header className="flex h-14 shrink-0 items-center justify-between px-6">
             <h1 className="text-title-lg">{TITLE[view]}</h1>
             <div className="flex gap-2">
+              <MembersButton
+                members={parts.flatMap((part) => part.members)}
+                isOpen={isShowingMembers}
+                onClick={toggleMembers}
+              />
               {/* 보드에서는 바로 요청 만들기, 타임라인과 캘린더에서는 업무와 요청 중에 고른다 (12/28 준현) */}
               {view === "board" ? (
                 addButton
@@ -410,7 +454,7 @@ export function TimelineView({
               view !== "board" && unit !== "day" && "overflow-y-auto",
               // 타임라인은 아래에 떠 있는 일/주 버튼만큼 비운다
               unit === "week" && view === "timeline" && "pb-24",
-              view === "calendar" && "pb-6"
+              view === "calendar" && "gap-4 pb-8"
             )}
           >
             {view === "board" ? (
@@ -438,31 +482,26 @@ export function TimelineView({
                   />
                 </div>
               </>
+            ) : unit === "month" ? (
+              <>
+                <TeamIntro team={team} today={today} />
+                <MonthView
+                  // 캘린더에는 개인 일이 없어서, 사람으로 거르면 그 사람 파트의 계획을 본다
+                  plans={plans.filter((plan) => !plan.partId || shownParts.some((part) => part.id === plan.partId))}
+                  parts={parts}
+                  date={date}
+                  today={today}
+                  toolbar={toolbar}
+                  onOpenWeek={(next) => {
+                    showDate(next)
+                    showPeriod("week")
+                  }}
+                />
+              </>
             ) : (
               <>
-                <div className="flex h-8 shrink-0 items-center gap-1">
-                  <p aria-live="polite" className="mr-5 text-title-xl whitespace-nowrap">
-                    {unit === "day" ? formatWithWeekday(date) : formatMonth(unit === "week" ? weekStart : date)}
-                  </p>
-                  <IconButton icon="chevron-left" label={`이전 ${STEP_NAME[unit]}`} variant="secondary" onClick={() => showDate(step(-1))} />
-                  <Button onClick={() => showDate(today)}>오늘</Button>
-                  <IconButton icon="chevron-right" label={`다음 ${STEP_NAME[unit]}`} variant="secondary" onClick={() => showDate(step(1))} />
-                  {filters}
-                </div>
+                {toolbar}
                 <div className={cn("mt-8 flex flex-1 flex-col", unit === "day" && "min-h-0")}>
-                  {unit === "month" && (
-                    <MonthView
-                      // 캘린더에는 개인 일이 없어서, 사람으로 거르면 그 사람 파트의 계획을 본다
-                      plans={plans.filter((plan) => !plan.partId || shownParts.some((part) => part.id === plan.partId))}
-                      parts={parts}
-                      date={date}
-                      today={today}
-                      onOpenWeek={(next) => {
-                        showDate(next)
-                        showPeriod("week")
-                      }}
-                    />
-                  )}
                   {unit === "week" && (
                     <WeekView
                       parts={addRequestBlocks(shownParts, requests)}
@@ -526,13 +565,18 @@ export function TimelineView({
           onClose={closePanel}
         />
       )}
+      {isShowingMembers && (
+        <MembersPanel parts={parts} focusedId={returnFocus} onRequest={requestToMember} onClose={closePanel} />
+      )}
       {creating === "request" && me && (
         <RequestCreatePanel
+          to={requestTo ?? undefined}
+          onBack={requestTo ? goBack : undefined}
           part={me.part}
           parts={parts}
           today={today}
           onSend={sendNewRequest}
-          onCancel={closePanel}
+          onCancel={goBack}
           onClose={closePanel}
         />
       )}

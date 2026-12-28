@@ -89,7 +89,9 @@ src/
   components/     Figma 컴포넌트와 이름이 같은 부품
     ui/             버튼, 입력칸 같은 기본 부품
     entry/          로그인부터 앱 설치까지
-    timeline/       타임라인 주, 캘린더
+    timeline/       타임라인 주, 캘린더의 달력
+    calendar/       캘린더 위의 팀 소개
+    members/        팀원 버튼과 패널
     day/            타임라인 일 (오늘 할 일, 시간표)
     task/           업무 패널
     request/        요청 패널
