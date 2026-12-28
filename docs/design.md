@@ -31,7 +31,7 @@
 | `bg/subtle` | #191919 | | 본문과 같은 값 |
 | `bg/muted` | #202020 | `--sidebar` | 팀 레일, 사이드바, 파트 머리줄, 주말 |
 | `bg/elevated` | #252525 | `--popover` | 패널, 메뉴, 모달, 요청 블록 |
-| `bg/control` | #2C2C2C | `--secondary` | 보조 버튼, 입력창, 스프린트 막대 |
+| `bg/control` | #2C2C2C | `--secondary` | 보조 버튼, 입력창, 타임라인의 계획 막대 |
 | `bg/control-hover` · `-pressed` | #333333 · #3A3A3A | | |
 | `bg/emphasis` | #383838 | | 칩, 개수 배지, 아바타 바탕 |
 | `bg/segment-selected` | #4A4A4A | | 세그먼트에서 선택된 칸 |
