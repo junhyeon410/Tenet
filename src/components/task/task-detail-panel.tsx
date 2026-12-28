@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { DateInput } from "@/components/ui/date-input"
 import { IconButton } from "@/components/ui/icon-button"
 import type { TeamRequest } from "@/lib/request"
-import { changePeriod, describePeriod, type Part, type TimelineItem } from "@/lib/timeline"
+import { changePeriod, describeLate, type Part, type TimelineItem } from "@/lib/timeline"
 
 /** P-01 업무 / detail */
 export function TaskDetailPanel({
@@ -43,6 +43,7 @@ export function TaskDetailPanel({
   onClose: () => void
 }) {
   const status = item.status ?? "planned"
+  const lateText = describeLate(item, today)
 
   return (
     <SidePanel
@@ -74,7 +75,7 @@ export function TaskDetailPanel({
               ~
               <DateInput label="마감" value={item.end} onChange={(end) => onChange(changePeriod(item, { end }))} />
             </span>
-            <span className="text-label-sm text-text-tertiary">{describePeriod(item, today)}</span>
+            {lateText && <span className="text-label-sm text-text-warning">{lateText}</span>}
           </div>
         </PropertyRow>
         <PropertyRow isEditable label="메모">

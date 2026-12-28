@@ -60,10 +60,10 @@ export function roleOf(request: TeamRequest, me: { member: Member; part: Part } 
   return isForMe ? "receiver" : "other"
 }
 
-/** 민지 (기획). 나는 "나 (디자인)" */
+/** 기획 파트 민지 */
 export function personLabel(parts: Part[], id: string) {
   const found = findMember(parts, id)
-  return found ? `${found.member.isMe ? "나" : found.member.name} (${found.part.name})` : "나간 팀원"
+  return found ? `${found.part.name} 파트 ${found.member.name}` : "나간 팀원"
 }
 
 /** 받는 쪽. 담당자가 없으면 "디자인 파트" */
@@ -93,13 +93,6 @@ export function addRequestBlocks(parts: Part[], requests: TeamRequest[]): Part[]
     ...part,
     members: part.members.map((member) => ({ ...member, items: [...member.items, ...blocksOf(member.id)] })),
   }))
-}
-
-/** 오늘 마감, 2일 뒤 마감, 마감 1일 지남 */
-export function describeDue(due: string, today: string) {
-  const days = diffDays(today, due)
-  if (days < 0) return `마감 ${-days}일 지남`
-  return `${days === 0 ? "오늘" : days === 1 ? "내일" : `${days}일 뒤`} 마감`
 }
 
 /** 새 마감일이 관련 업무를 시작하는 날과 얼마나 떨어져 있는지 */
@@ -151,9 +144,9 @@ export type BoardStage = "requested" | "accepted" | "delivered" | "confirmed"
 
 export const BOARD_STAGES: { id: BoardStage; title: string }[] = [
   { id: "requested", title: "요청됨" },
-  { id: "accepted", title: "수락" },
+  { id: "accepted", title: "수락됨" },
   { id: "delivered", title: "전달됨" },
-  { id: "confirmed", title: "확인" },
+  { id: "confirmed", title: "완료됨" },
 ]
 
 export function stageOf({ status }: TeamRequest): BoardStage | null {
