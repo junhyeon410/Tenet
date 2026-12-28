@@ -4,7 +4,7 @@ import { ActionButton, RequestActionCard } from "@/components/request/request-ac
 import { AdjustDialog, DeliverDialog, DueDialog, ReasonDialog } from "@/components/request/request-dialogs"
 import { Composer } from "@/components/request/composer"
 import { RequestFlowBar } from "@/components/request/request-flow-bar"
-import { RequestNote } from "@/components/request/request-note"
+import { NoteBox, RequestNote } from "@/components/request/request-note"
 import { RequestThread } from "@/components/request/request-thread"
 import { SidePanel } from "@/components/side-panel"
 import { ActionMenu } from "@/components/ui/action-menu"
@@ -145,6 +145,13 @@ export function RequestDetailPanel({
         {waitingText() && <p className="text-label-sm text-text-tertiary">{waitingText()}</p>}
       </div>
 
+      {/* 수락할지 판단하는 근거라서 마감일보다 위에 둔다 */}
+      {request.memo && (
+        <NoteBox caption="요청 내용">
+          <p className="text-body-md">{request.memo}</p>
+        </NoteBox>
+      )}
+
       <RequestNote request={request} nameOf={nameOf} isReceiver={role === "receiver"} />
 
       <div className="flex flex-col gap-1">
@@ -179,7 +186,6 @@ export function RequestDetailPanel({
           )}
         </PropertyRow>}
         {!request.toMemberId && <PropertyRow label="담당자">미정</PropertyRow>}
-        {request.memo && <PropertyRow label="메모">{request.memo}</PropertyRow>}
       </div>
 
       <RequestThread
