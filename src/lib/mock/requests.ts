@@ -144,6 +144,10 @@ export const mockRequestExamples: Record<string, { label: string; request: TeamR
       ],
     },
   },
+  "received-overdue": {
+    label: "받은 요청 · 마감 지남",
+    request: { ...acceptedIcon, due: "2026-12-08", acceptedOn: "2026-12-07" },
+  },
   "received-revising": {
     label: "받은 요청 · 수정 요청",
     request: {

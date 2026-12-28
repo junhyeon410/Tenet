@@ -132,8 +132,7 @@ export function RequestDetailPanel({
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3">
           <div className="flex flex-col items-start gap-1">
-            {/* 수정 요청을 받으면 수락됨으로 돌아온 것이다. 이유는 아래 상자에 나온다 */}
-            <StatusChip status={status === "revising" ? "accepted" : status} />
+            <StatusChip status={status} />
             <div className="flex items-center gap-2">
               <h3 ref={heading} tabIndex={-1} className="text-title-lg wrap-anywhere outline-none">
                 {request.title}
@@ -141,7 +140,9 @@ export function RequestDetailPanel({
               {request.isUrgent && <UrgentChip />}
             </div>
             <p className="text-label-sm text-text-tertiary">
-              {personLabel(parts, request.fromId)} → {receiverLabel(parts, request)}
+              {role === "other"
+                ? `${personLabel(parts, request.fromId)} → ${receiverLabel(parts, request)}`
+                : counterpart}
             </p>
           </div>
           {waitingText() && <p className="text-label-sm text-text-tertiary">{waitingText()}</p>}
@@ -153,7 +154,7 @@ export function RequestDetailPanel({
                 <p className="text-body-md">{request.memo}</p>
               </NoteBox>
             )}
-            <RequestNote request={request} nameOf={nameOf} isReceiver={role === "receiver"} />
+            <RequestNote request={request} nameOf={nameOf} />
           </div>
         </div>
 
@@ -211,7 +212,7 @@ export function RequestDetailPanel({
     }
     if (role === "sender" && status === "requested") {
       const who = receiver ? `${receiver.member.name} 님` : receiverLabel(parts, request)
-      return `${who}의 답을 기다리는 중 · ${request.sentAt} 보냄`
+      return `${who}의 답을 기다리는 중`
     }
     if (role === "receiver" && status === "delivered") return `${nameOf(request.fromId)} 님의 확인을 기다리는 중`
     return null
@@ -300,7 +301,12 @@ export function RequestDetailPanel({
           title={
             status === "revising"
               ? "수정한 것을 다시 전달해 주세요"
-              : `${formatWithWeekday(due)}까지 전달해 주세요`
+              : isOverdue(request, today)
+                ? // 지난 날짜까지 달라고 할 수 없어서, 지금 할 수 있는 일을 적는다
+                  proposal
+                  ? "전달해 주세요"
+                  : "전달하거나 날짜를 조정해 주세요"
+                : `${formatWithWeekday(due)}까지 전달해 주세요`
           }
         >
           <ActionButton variant="primary" onClick={() => openDialog("deliver")}>

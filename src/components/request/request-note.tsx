@@ -1,54 +1,40 @@
-import { DeliveryCard, deliveryTitle } from "@/components/request/delivery-card"
+import { DeliveryCard } from "@/components/request/delivery-card"
+import { RevisionCard } from "@/components/request/revision-card"
 import { formatWithWeekday } from "@/lib/date"
 import type { TeamRequest } from "@/lib/request"
 
-/** 지금 상태에서 먼저 읽어야 할 것: 날짜 제안, 전달받은 것, 수정 요청, 거절 이유 */
+/** 지금 상태에서 먼저 읽어야 할 것: 수정 요청, 날짜 제안, 전달받은 것, 거절 이유 */
 export function RequestNote({
   request,
   nameOf,
-  isReceiver,
 }: {
   request: TeamRequest
   nameOf: (memberId: string | undefined) => string
-  isReceiver: boolean
 }) {
   const { status, proposal, delivery, revision, decline } = request
+  const isDelivered = status === "delivered" || status === "confirmed"
 
-  if (proposal)
-    return (
-      <NoteBox caption={`날짜 조정 제안 · ${nameOf(proposal.byId)}, ${proposal.at}`}>
-        <p className="text-label-md">
-          {request.due ? formatWithWeekday(request.due) : "미정"} → {formatWithWeekday(proposal.due)}
-        </p>
-        {proposal.reason && <NoteText>{proposal.reason}</NoteText>}
-      </NoteBox>
-    )
-  if (status === "declined" && decline)
-    return (
-      <NoteBox caption={`거절 이유 · ${nameOf(decline.byId)}, ${decline.at}`}>
-        <p className="text-label-md">{decline.reason}</p>
-      </NoteBox>
-    )
-  if (status === "revising" && revision)
-    return (
-      <NoteBox caption={`수정 요청 · ${nameOf(request.fromId)}, ${revision.at}`}>
-        <p className="text-label-md">{revision.reason}</p>
-        {delivery && <NoteText>지난 전달: {deliveryTitle(delivery)}</NoteText>}
-      </NoteBox>
-    )
-  if ((status === "delivered" || status === "confirmed") && delivery)
-    return (
-      <DeliveryCard
-        delivery={delivery}
-        caption={`${isReceiver ? "전달한 것" : "전달받은 것"} · ${nameOf(request.toMemberId)}, ${delivery.at}`}
-      />
-    )
-  return null
+  return (
+    <>
+      {status === "revising" && revision && <RevisionCard revision={revision} />}
+      {proposal && (
+        <NoteBox caption={`${proposal.at} 날짜 조정 제안`}>
+          <p className="text-label-md">
+            {request.due ? formatWithWeekday(request.due) : "미정"} → {formatWithWeekday(proposal.due)}
+          </p>
+          {proposal.reason && <p className="text-label-sm text-text-secondary">{proposal.reason}</p>}
+        </NoteBox>
+      )}
+      {status === "declined" && decline && (
+        // 파트로 보낸 요청은 제목 아래에 파트만 있어서, 거절한 사람을 여기에 적는다
+        <NoteBox caption={request.toMemberId ? `${decline.at} 거절` : `${decline.at} ${nameOf(decline.byId)} 님이 거절`}>
+          <p className="text-label-md">{decline.reason}</p>
+        </NoteBox>
+      )}
+      {isDelivered && delivery && <DeliveryCard delivery={delivery} caption={`${delivery.at} 전달`} />}
+    </>
+  )
 }
-
-const NoteText = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-label-sm text-text-secondary">{children}</p>
-)
 
 // Figma "RequestNote"
 export function NoteBox({ caption, children }: { caption: string; children: React.ReactNode }) {

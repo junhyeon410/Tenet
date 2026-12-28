@@ -24,11 +24,14 @@ export function SentRequestItem({
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-label-md text-text-primary">{request.title}</span>
-        <span className="truncate text-label-sm text-text-tertiary">
-          {receiverLabel(parts, request)} · {request.due ? `${formatShort(request.due)} 마감` : "마감일 미정"}
+        <span className="truncate text-label-sm text-text-tertiary">{receiverLabel(parts, request)}</span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-0.5">
+        <StatusChip status={request.proposal ? "adjusting" : request.status} />
+        <span className="text-label-sm text-text-tertiary">
+          {request.due ? <><span className="sr-only">마감 </span>{formatShort(request.due)}</> : "마감일 미정"}
         </span>
       </span>
-      <StatusChip status={request.proposal ? "adjusting" : request.status} />
     </button>
   )
 }

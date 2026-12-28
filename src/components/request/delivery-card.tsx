@@ -2,7 +2,7 @@ import { Icon } from "@/components/icon"
 import { linkHost, type Delivery } from "@/lib/request"
 import { cn } from "@/lib/utils"
 
-export const deliveryTitle = ({ memo, files, link }: Delivery) => memo || files?.[0] || (link ? linkHost(link) : "")
+const deliveryTitle = ({ memo, files, link }: Delivery) => memo || files?.[0] || (link ? linkHost(link) : "")
 
 /** Figma "DeliveryCard". 전달받은 결과물. 링크가 있으면 카드 전체가 링크다 */
 export function DeliveryCard({ delivery, caption }: { delivery: Delivery; caption: string }) {

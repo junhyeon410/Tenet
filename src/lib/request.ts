@@ -60,10 +60,10 @@ export function roleOf(request: TeamRequest, me: { member: Member; part: Part } 
   return isForMe ? "receiver" : "other"
 }
 
-/** 민지 (기획). 나는 "나 (디자인)" */
+/** 기획 파트 민지 */
 export function personLabel(parts: Part[], id: string) {
   const found = findMember(parts, id)
-  return found ? `${found.member.isMe ? "나" : found.member.name} (${found.part.name})` : "나간 팀원"
+  return found ? `${found.part.name} 파트 ${found.member.name}` : "나간 팀원"
 }
 
 /** 받는 쪽. 담당자가 없으면 "디자인 파트" */
